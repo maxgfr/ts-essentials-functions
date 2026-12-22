@@ -1,3 +1,5 @@
+import { isTraversable } from './_isTraversable';
+
 /**
  * Recursively removes properties matching default values (NaN, undefined, null, empty string)
  * from an object or array.
@@ -14,6 +16,9 @@
  * cleanObject({ a: 1, b: null }, [null]);
  * // { a: 1 }
  * ```
+ *
+ * @remarks
+ * - Built-in objects such as Date, Map or Set are kept as they are
  */
 export function cleanObject(
   obj: Record<string, unknown>,
@@ -26,11 +31,7 @@ export function cleanObject(
 
   if (Array.isArray(obj)) {
     return obj
-      .map((v) =>
-        v && typeof v === 'object'
-          ? cleanObject(v as Record<string, unknown>, defaults)
-          : v,
-      )
+      .map((v) => (isTraversable(v) ? cleanObject(v, defaults) : v))
       .filter((v) => !isDefault(v)) as unknown as Record<string, unknown>;
   }
 
@@ -40,9 +41,7 @@ export function cleanObject(
   return entries
     .map(([k, v]): [string, unknown] => [
       k,
-      v && typeof v === 'object'
-        ? cleanObject(v as Record<string, unknown>, defaults)
-        : v,
+      isTraversable(v) ? cleanObject(v, defaults) : v,
     ])
     .reduce(
       (acc: Record<string, unknown>, [k, v]) =>

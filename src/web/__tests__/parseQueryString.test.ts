@@ -111,3 +111,12 @@ describe('parseQueryString', () => {
     });
   });
 });
+
+describe('parseQueryString with a malformed escape sequence', () => {
+  it('should keep the text as it is', () => {
+    expect(parseQueryString('?discount=50%&a=%20b')).toEqual({
+      discount: '50%',
+      a: ' b',
+    });
+  });
+});

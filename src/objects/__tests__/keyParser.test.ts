@@ -162,3 +162,24 @@ describe('objectKeyParser', () => {
     });
   });
 });
+
+describe('objectKeyParser structure', () => {
+  const upper = (value: string) => value.toUpperCase();
+
+  it('should keep arrays as arrays', () => {
+    const result = objectKeyParser('name', { list: [{ name: 'a' }, 1] }, upper);
+    expect(result).toEqual({ list: [{ name: 'A' }, 1] });
+  });
+
+  it('should keep built-in objects', () => {
+    const at = new Date(0);
+    const tags = new Set(['x']);
+    expect(objectKeyParser('name', { at, tags }, upper)).toEqual({ at, tags });
+  });
+
+  it('should transform an object referenced twice each time', () => {
+    const shared = { name: 'a' };
+    const result = objectKeyParser('name', { p: shared, q: shared }, upper);
+    expect(result).toEqual({ p: { name: 'A' }, q: { name: 'A' } });
+  });
+});

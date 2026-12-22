@@ -1,3 +1,9 @@
+// String(1e21) and String(1e-7) already carry an exponent, which has to be added up
+const shiftDecimalPoint = (value: number, places: number): number => {
+  const [digits, exponent = '0'] = String(value).split('e');
+  return Number(`${digits}e${Number(exponent) + places}`);
+};
+
 /**
  * Rounds a number to a specified number of decimal places, avoiding floating point issues.
  *
@@ -26,7 +32,14 @@ export function round(value: number, decimals: number): number {
     throw new RangeError('decimals must be a non-negative integer');
   }
 
-  return Number(
-    Math.round(parseFloat(value + 'e' + decimals)) + 'e-' + decimals,
-  );
+  if (!Number.isFinite(value)) {
+    return value;
+  }
+
+  const shifted = shiftDecimalPoint(value, decimals);
+  // Beyond this size a number has no digit left to round
+  if (Math.abs(shifted) > Number.MAX_SAFE_INTEGER) {
+    return value;
+  }
+  return shiftDecimalPoint(Math.round(shifted), -decimals);
 }

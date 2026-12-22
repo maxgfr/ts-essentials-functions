@@ -91,3 +91,11 @@ describe('isValidUrl', () => {
     });
   });
 });
+
+describe('isValidUrl on long input', () => {
+  it('should answer at once when the text is not a URL', () => {
+    const start = performance.now();
+    expect(isValidUrl('a'.repeat(30) + '!')).toBe(false);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+});

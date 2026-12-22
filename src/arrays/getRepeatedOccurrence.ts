@@ -13,23 +13,15 @@
  *
  * @remarks
  * - Does not mutate the input array
- * - Sorts a copy of the array internally for grouping
+ * - The unique elements come in the default sort order
+ * - Objects are compared by reference
  */
 export function getRepeatedOccurrenceArray<T>(arr: T[]): [T[], number[]] {
-  const sorted = [...arr].sort();
-  const uniqueElements: T[] = [];
-  const counts: number[] = [];
-  let prev: T | undefined;
+  const occurrences = new Map<T, number>();
 
-  for (let i = 0; i < sorted.length; i++) {
-    if (i === 0 || sorted[i] !== prev) {
-      uniqueElements.push(sorted[i]);
-      counts.push(1);
-    } else {
-      counts[counts.length - 1]++;
-    }
-    prev = sorted[i];
+  for (const item of [...arr].sort()) {
+    occurrences.set(item, (occurrences.get(item) ?? 0) + 1);
   }
 
-  return [uniqueElements, counts];
+  return [[...occurrences.keys()], [...occurrences.values()]];
 }

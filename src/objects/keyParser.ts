@@ -1,3 +1,5 @@
+import { isTraversable } from './_isTraversable';
+
 /**
  * Recursively transforms all values for a specific key in an object using a function.
  *
@@ -13,6 +15,10 @@
  * objectKeyParser('name', obj, (v) => v.toUpperCase());
  * // { name: 'HELLO', nested: { name: 'WORLD' } }
  * ```
+ *
+ * @remarks
+ * - Arrays stay arrays
+ * - Built-in objects such as Date, Map or Set are kept as they are
  */
 export const objectKeyParser = (
   keyToModify: string,
@@ -25,17 +31,18 @@ export const objectKeyParser = (
   }
   visited.add(object);
 
-  const result: Record<string, any> = {};
+  const result: Record<string, any> = Array.isArray(object) ? [] : {};
 
   for (const key of Object.keys(object)) {
     if (key === keyToModify) {
       result[key] = fn(object[key]);
-    } else if (object[key] && typeof object[key] === 'object') {
+    } else if (isTraversable(object[key])) {
       result[key] = objectKeyParser(keyToModify, object[key], fn, visited);
     } else {
       result[key] = object[key];
     }
   }
 
+  visited.delete(object);
   return result;
 };

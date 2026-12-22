@@ -172,3 +172,27 @@ describe('removeEmptyFieldObject', () => {
     });
   });
 });
+
+describe('removeEmptyFieldObject structure', () => {
+  it('should keep arrays as arrays', () => {
+    const result = removeEmptyFieldObject({
+      list: [{ a: 1, b: undefined }, undefined, 2],
+    });
+    expect(Array.isArray(result.list)).toBe(true);
+    expect(Object.keys(result.list[0])).toEqual(['a']);
+    expect(result.list).toEqual([{ a: 1 }, undefined, 2]);
+  });
+
+  it('should keep built-in objects', () => {
+    const at = new Date(0);
+    const map = new Map([['x', 1]]);
+    expect(removeEmptyFieldObject({ at, map })).toEqual({ at, map });
+  });
+
+  it('should clean an object referenced twice each time', () => {
+    const shared = { a: 1, b: undefined };
+    const result = removeEmptyFieldObject({ p: shared, q: shared });
+    expect(Object.keys(result.p)).toEqual(['a']);
+    expect(Object.keys(result.q)).toEqual(['a']);
+  });
+});

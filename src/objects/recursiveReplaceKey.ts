@@ -1,3 +1,5 @@
+import { isTraversable } from './_isTraversable';
+
 /**
  * Recursively traverses an object and replaces string values that contain
  * a target word using a replacement mapping.
@@ -20,6 +22,7 @@
  * - Does not mutate the input object
  * - Handles circular references safely
  * - Handles arrays
+ * - Built-in objects such as Date, Map or Set are kept as they are
  */
 export const recursiveReplaceKey = <T extends Record<string, any>>(
   object: T,
@@ -27,7 +30,7 @@ export const recursiveReplaceKey = <T extends Record<string, any>>(
   wordToDetect: string,
   visited = new WeakSet(),
 ): T => {
-  if (!object || typeof object !== 'object') {
+  if (!isTraversable(object)) {
     return object;
   }
 
@@ -39,7 +42,7 @@ export const recursiveReplaceKey = <T extends Record<string, any>>(
   const result: any = Array.isArray(object) ? [] : {};
 
   for (const [key, value] of Object.entries(object)) {
-    if (value && typeof value === 'object') {
+    if (isTraversable(value)) {
       result[key] = recursiveReplaceKey(
         value,
         objectKeysToReplace,
@@ -62,5 +65,6 @@ export const recursiveReplaceKey = <T extends Record<string, any>>(
     }
   }
 
+  visited.delete(object);
   return result as T;
 };

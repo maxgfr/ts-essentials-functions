@@ -90,3 +90,33 @@ describe('deepMergeObject', () => {
     });
   });
 });
+
+describe('deepMergeObject structure', () => {
+  it('should merge an object referenced twice into each target', () => {
+    const shared = { z: 1 };
+    expect(
+      deepMergeObject({ a: { x: 1 }, b: { y: 2 } }, { a: shared, b: shared }),
+    ).toEqual({ a: { x: 1, z: 1 }, b: { y: 2, z: 1 } });
+  });
+
+  it('should replace a Date by the one of the source', () => {
+    const at = new Date(1);
+    expect(deepMergeObject({ at: new Date(0) }, { at })).toEqual({ at });
+  });
+
+  it('should not let the source change the prototype', () => {
+    const source = JSON.parse('{ "__proto__": { "isAdmin": true }, "a": 1 }');
+    const result: Record<string, unknown> = deepMergeObject({}, source);
+    expect(result.isAdmin).toBeUndefined();
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.a).toBe(1);
+  });
+
+  it('should handle a circular source', () => {
+    const source: Record<string, unknown> = { a: 1 };
+    source.self = source;
+    const result = deepMergeObject({ self: { b: 2 } }, source);
+    expect(result.a).toBe(1);
+    expect(result.self).toBe(result);
+  });
+});

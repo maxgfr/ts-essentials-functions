@@ -175,3 +175,55 @@ describe('deepEqualObject', () => {
     });
   });
 });
+
+describe('deepEqualObject structure', () => {
+  it('should compare an object referenced twice each time', () => {
+    const shared = { x: 1 };
+    expect(
+      deepEqualObject({ p: shared, q: shared }, { p: { x: 1 }, q: { x: 2 } }),
+    ).toBe(false);
+    expect(
+      deepEqualObject({ p: shared, q: shared }, { p: { x: 1 }, q: { x: 1 } }),
+    ).toBe(true);
+  });
+
+  it('should tell a missing key from an undefined value', () => {
+    expect(deepEqualObject({ a: undefined }, { b: undefined })).toBe(false);
+  });
+
+  it('should compare the content of built-in objects', () => {
+    const cases: [unknown, unknown, unknown][] = [
+      [new Date(0), new Date(0), new Date(1)],
+      [/a/g, /a/g, /a/i],
+      [new Set([1, 2]), new Set([2, 1]), new Set([1, 3])],
+      [new Set([{ a: 1 }]), new Set([{ a: 1 }]), new Set([{ a: 2 }])],
+      [new Map([['k', { a: 1 }]]), new Map([['k', { a: 1 }]]), new Map()],
+      [new Map([['k', 1]]), new Map([['k', 1]]), new Map([['k', 2]])],
+      [new Error('a'), new Error('a'), new Error('b')],
+      [new Uint8Array([1]), new Uint8Array([1]), new Uint8Array([2])],
+    ];
+    for (const [value, same, other] of cases) {
+      expect(deepEqualObject({ value }, { value: same })).toBe(true);
+      expect(deepEqualObject({ value }, { value: other })).toBe(false);
+    }
+  });
+
+  it('should match each item of a Set only once', () => {
+    expect(
+      deepEqualObject(
+        { s: new Set([{ a: 1 }, { a: 1 }]) },
+        { s: new Set([{ a: 1 }, { a: 2 }]) },
+      ),
+    ).toBe(false);
+  });
+
+  it('should tell an array from an object with the same keys', () => {
+    expect(deepEqualObject({ v: ['x'] }, { v: { 0: 'x' } })).toBe(false);
+  });
+
+  it('should tell a circular reference from a chain that ends', () => {
+    const loop: Record<string, unknown> = {};
+    loop.next = loop;
+    expect(deepEqualObject(loop, { next: { next: null } })).toBe(false);
+  });
+});

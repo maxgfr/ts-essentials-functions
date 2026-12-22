@@ -1,3 +1,4 @@
+import { isTraversable } from '../objects/_isTraversable';
 import { arrayToFormData } from './arrayToFormData';
 
 /**
@@ -10,6 +11,9 @@ import { arrayToFormData } from './arrayToFormData';
  * ```typescript
  * const formData = objectToFormData({ name: 'Alice', files: [blob1, blob2] });
  * ```
+ *
+ * @remarks
+ * - Nested objects are appended as JSON, like the objects in arrays
  */
 export function objectToFormData(object: Record<string, unknown>): FormData {
   const form = new FormData();
@@ -19,6 +23,8 @@ export function objectToFormData(object: Record<string, unknown>): FormData {
       arrayToFormData(key, value, form);
     } else if (value instanceof Blob) {
       form.append(key, value, (value as File).name);
+    } else if (isTraversable(value)) {
+      form.append(key, JSON.stringify(value));
     } else {
       form.append(key, String(value));
     }

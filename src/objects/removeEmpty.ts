@@ -1,3 +1,5 @@
+import { isTraversable } from './_isTraversable';
+
 /**
  * Recursively removes undefined fields from an object.
  *
@@ -10,6 +12,10 @@
  * removeEmptyFieldObject({ a: 1, b: undefined, c: { d: undefined, e: 2 } });
  * // { a: 1, c: { e: 2 } }
  * ```
+ *
+ * @remarks
+ * - Arrays stay arrays, and keep their undefined items
+ * - Built-in objects such as Date, Map or Set are kept as they are
  */
 export const removeEmptyFieldObject = (
   obj: Record<string, any>,
@@ -20,18 +26,19 @@ export const removeEmptyFieldObject = (
   }
   visited.add(obj);
 
-  const result: Record<string, any> = {};
+  const result: Record<string, any> = Array.isArray(obj) ? [] : {};
 
   for (const key of Object.keys(obj)) {
-    if (obj[key] === undefined) {
+    if (obj[key] === undefined && !Array.isArray(obj)) {
       continue;
     }
-    if (obj[key] && typeof obj[key] === 'object') {
+    if (isTraversable(obj[key])) {
       result[key] = removeEmptyFieldObject(obj[key], visited);
     } else {
       result[key] = obj[key];
     }
   }
 
+  visited.delete(obj);
   return result;
 };

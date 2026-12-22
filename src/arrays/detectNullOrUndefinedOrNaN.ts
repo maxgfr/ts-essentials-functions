@@ -13,24 +13,5 @@ import { hasObjectNullOrUndefined } from '../objects';
  * detectNullOrUndefinedOrNaNInArray([{ a: undefined }]); // true
  * ```
  */
-export const detectNullOrUndefinedOrNaNInArray = (
-  array: unknown[],
-): boolean => {
-  return array.some((item) => {
-    if (item && typeof item === 'object') {
-      const keys = Object.keys(item as Record<string, unknown>);
-      for (const key of keys) {
-        const value = (item as Record<string, unknown>)[key];
-        if (Array.isArray(value)) {
-          return detectNullOrUndefinedOrNaNInArray(value);
-        } else if (typeof value === 'object') {
-          return hasObjectNullOrUndefined(value);
-        }
-        if (value === null || value === undefined || Number.isNaN(value)) {
-          return true;
-        }
-      }
-    }
-    return item === null || item === undefined || Number.isNaN(item);
-  });
-};
+export const detectNullOrUndefinedOrNaNInArray = (array: unknown[]): boolean =>
+  array.some((item) => hasObjectNullOrUndefined(item));

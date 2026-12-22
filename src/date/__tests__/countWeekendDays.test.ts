@@ -131,3 +131,19 @@ describe('countWeekendDays', () => {
     });
   });
 });
+
+describe('countWeekendDays with a time of day', () => {
+  it('should count the last day even when it ends earlier than the start time', () => {
+    const friday = new Date(2025, 0, 3, 18, 0);
+    const sunday = new Date(2025, 0, 5, 9, 0);
+    expect(countWeekendDays(friday, sunday)).toBe(2);
+  });
+
+  it('should not mutate the dates', () => {
+    const start = new Date(2025, 0, 3, 18, 0);
+    const end = new Date(2025, 0, 5, 9, 0);
+    countWeekendDays(start, end);
+    expect(start).toEqual(new Date(2025, 0, 3, 18, 0));
+    expect(end).toEqual(new Date(2025, 0, 5, 9, 0));
+  });
+});

@@ -1,3 +1,5 @@
+import { isTraversable } from './_isTraversable';
+
 /**
  * Deeply merges two objects, with source values overriding target values.
  *
@@ -16,6 +18,7 @@
  *
  * @remarks
  * - Arrays are replaced, not concatenated
+ * - Built-in objects such as Date, Map or Set are replaced, not merged
  * - Handles circular references via WeakMap
  * - Neither input is mutated
  */
@@ -42,26 +45,26 @@ export function deepMergeObject<
   visited.set(source, result);
 
   for (const key of Object.keys(source)) {
+    // Assigning this key would replace the prototype of the result
+    if (key === '__proto__') {
+      continue;
+    }
+
     const targetVal = result[key];
     const sourceVal = source[key];
 
     if (
-      typeof targetVal === 'object' &&
-      targetVal !== null &&
+      isTraversable(targetVal) &&
       !Array.isArray(targetVal) &&
-      typeof sourceVal === 'object' &&
-      sourceVal !== null &&
+      isTraversable(sourceVal) &&
       !Array.isArray(sourceVal)
     ) {
-      result[key] = deepMergeObject(
-        targetVal as Record<string, unknown>,
-        sourceVal as Record<string, unknown>,
-        visited,
-      );
+      result[key] = deepMergeObject(targetVal, sourceVal, visited);
     } else {
       result[key] = sourceVal;
     }
   }
 
+  visited.delete(source);
   return result as T & U;
 }

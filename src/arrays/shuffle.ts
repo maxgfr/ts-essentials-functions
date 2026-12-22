@@ -41,10 +41,13 @@ export function shuffleArray<T>(array: T[]): T[] {
  * @remarks
  * - Does not mutate the input arrays
  * - Filters falsy values from the first array before shuffling
+ * - Items of the second array left without a partner come last
  */
 export function shuffleArraySame<T, U>(a: T[], b: U[]): [T[], U[]] {
   const resultA = a.filter(Boolean);
-  const resultB = [...b];
+  // Keep the partners of the filtered values after the others, so that the two
+  // arrays still match index by index
+  const resultB = [...b.filter((_, i) => a[i]), ...b.filter((_, i) => !a[i])];
 
   for (let i = resultA.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

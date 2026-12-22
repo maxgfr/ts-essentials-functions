@@ -102,3 +102,20 @@ describe('detectNullOrUndefinedOrNaNInArray', () => {
     });
   });
 });
+
+describe('detectNullOrUndefinedOrNaNInArray after a valid nested value', () => {
+  it('should look at every key', () => {
+    expect(detectNullOrUndefinedOrNaNInArray([{ a: { x: 1 }, b: null }])).toBe(
+      true,
+    );
+    expect(detectNullOrUndefinedOrNaNInArray([{ a: [1], b: NaN }])).toBe(true);
+    expect(detectNullOrUndefinedOrNaNInArray([{ a: [1], b: 2 }])).toBe(false);
+  });
+
+  it('should look into nested arrays and survive circular references', () => {
+    const loop: unknown[] = [1];
+    loop.push({ loop });
+    expect(detectNullOrUndefinedOrNaNInArray([[1, [undefined]]])).toBe(true);
+    expect(detectNullOrUndefinedOrNaNInArray(loop)).toBe(false);
+  });
+});

@@ -40,17 +40,12 @@ export function range(start: number, end: number, step?: number): number[] {
     );
   }
 
-  const result: number[] = [];
+  // Count the steps instead of adding them up, so that rounding errors neither
+  // accumulate nor let the excluded end in, as in range(0, 1, 0.1)
+  const steps = (end - start) / s;
+  const nearest = Math.round(steps);
+  const length =
+    Math.abs(steps - nearest) < 1e-9 * nearest ? nearest : Math.ceil(steps);
 
-  if (s > 0) {
-    for (let i = start; i < end; i += s) {
-      result.push(i);
-    }
-  } else {
-    for (let i = start; i > end; i += s) {
-      result.push(i);
-    }
-  }
-
-  return result;
+  return Array.from({ length }, (_, i) => start + i * s);
 }

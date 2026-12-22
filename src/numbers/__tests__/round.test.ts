@@ -61,3 +61,23 @@ describe('round', () => {
     });
   });
 });
+
+describe('round with values written with an exponent', () => {
+  it('should keep very large numbers', () => {
+    expect(round(1e21, 2)).toBe(1e21);
+    expect(round(1.5e300, 20)).toBe(1.5e300);
+    expect(round(16458777384743894, 8)).toBe(16458777384743894);
+    expect(round(Number.MAX_VALUE, 2)).toBe(Number.MAX_VALUE);
+  });
+
+  it('should round very small numbers', () => {
+    expect(round(1.5e-7, 7)).toBe(2e-7);
+    expect(round(1e-7, 2)).toBe(0);
+    expect(round(1.26e-10, 11)).toBe(1.3e-10);
+  });
+
+  it('should keep Infinity', () => {
+    expect(round(Infinity, 2)).toBe(Infinity);
+    expect(round(-Infinity, 0)).toBe(-Infinity);
+  });
+});

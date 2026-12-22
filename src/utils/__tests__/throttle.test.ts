@@ -116,3 +116,20 @@ describe('throttle', () => {
     });
   });
 });
+
+describe('throttle when the function throws', () => {
+  it('should keep working for the next calls', () => {
+    jest.useFakeTimers();
+    const func = jest.fn(() => {
+      throw new Error('boom');
+    });
+    const throttled = throttle(func, 100);
+
+    throttled();
+    expect(() => jest.advanceTimersByTime(100)).toThrow('boom');
+    throttled();
+    expect(() => jest.advanceTimersByTime(100)).toThrow('boom');
+    expect(func).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+});

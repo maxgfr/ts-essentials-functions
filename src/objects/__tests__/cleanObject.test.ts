@@ -167,3 +167,15 @@ describe('cleanObject', () => {
     });
   });
 });
+
+describe('cleanObject with built-in objects', () => {
+  it('should keep them', () => {
+    const at = new Date(0);
+    const tags = new Set(['x']);
+    expect(cleanObject({ at, list: [at], tags, b: null })).toEqual({
+      at,
+      list: [at],
+      tags,
+    });
+  });
+});

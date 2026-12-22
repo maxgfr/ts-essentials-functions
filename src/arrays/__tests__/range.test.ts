@@ -59,3 +59,22 @@ describe('range', () => {
     });
   });
 });
+
+describe('range with fractional steps', () => {
+  it('should never include the end', () => {
+    expect(range(0, 1, 0.1)).toHaveLength(10);
+    expect(range(0, 0.9, 0.3)).toHaveLength(3);
+    expect(range(1, 0, -0.1)).toHaveLength(10);
+  });
+
+  it('should not accumulate rounding errors', () => {
+    const values = range(0, 100, 0.1);
+    expect(values).toHaveLength(1000);
+    expect(values[999]).toBeCloseTo(99.9, 12);
+  });
+
+  it('should stop before the end when the step does not divide the range', () => {
+    expect(range(0, 1, 0.4)).toEqual([0, 0.4, 0.8]);
+    expect(range(0, 5, 10)).toEqual([0]);
+  });
+});

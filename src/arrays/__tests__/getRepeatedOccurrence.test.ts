@@ -84,3 +84,28 @@ describe('getRepeatedOccurrenceArray', () => {
     });
   });
 });
+
+describe('getRepeatedOccurrenceArray with values that sort alike', () => {
+  it('should count each object once', () => {
+    const a = { id: 'a' };
+    const b = { id: 'b' };
+    expect(getRepeatedOccurrenceArray([a, b, a])).toEqual([
+      [a, b],
+      [2, 1],
+    ]);
+  });
+
+  it('should not mix up numbers and strings', () => {
+    expect(getRepeatedOccurrenceArray<unknown>([1, '1', 1, '1'])).toEqual([
+      [1, '1'],
+      [2, 2],
+    ]);
+  });
+
+  it('should group NaN', () => {
+    expect(getRepeatedOccurrenceArray([NaN, 1, NaN])).toEqual([
+      [1, NaN],
+      [1, 2],
+    ]);
+  });
+});

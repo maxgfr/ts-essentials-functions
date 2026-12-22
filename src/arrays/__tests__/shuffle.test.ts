@@ -131,3 +131,20 @@ describe('shuffleArraySame', () => {
     });
   });
 });
+
+describe('shuffleArraySame with falsy values', () => {
+  it('should keep each value with its partner', () => {
+    for (let run = 0; run < 20; run++) {
+      const [ids, names] = shuffleArraySame(
+        [0, 1, 2, 3],
+        ['zero', 'one', 'two', 'three'],
+      );
+      const pairs = ids.map((id, i) => [id, names[i]]);
+      expect(pairs).toHaveLength(3);
+      expect(pairs).toContainEqual([1, 'one']);
+      expect(pairs).toContainEqual([2, 'two']);
+      expect(pairs).toContainEqual([3, 'three']);
+      expect(names[3]).toBe('zero');
+    }
+  });
+});

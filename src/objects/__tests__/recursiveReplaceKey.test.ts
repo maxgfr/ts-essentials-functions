@@ -241,3 +241,21 @@ describe('recursiveReplaceKey', () => {
     });
   });
 });
+
+describe('recursiveReplaceKey structure', () => {
+  const replace = <T extends Record<string, any>>(object: T): T =>
+    recursiveReplaceKey(object, { old: 'new' }, 'old');
+
+  it('should keep built-in objects', () => {
+    const at = new Date(0);
+    expect(replace({ at, url: 'old' })).toEqual({ at, url: 'new' });
+  });
+
+  it('should replace in an object referenced twice each time', () => {
+    const shared = { url: 'old' };
+    expect(replace({ p: shared, q: shared })).toEqual({
+      p: { url: 'new' },
+      q: { url: 'new' },
+    });
+  });
+});

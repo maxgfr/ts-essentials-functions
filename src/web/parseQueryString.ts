@@ -1,3 +1,11 @@
+const decode = (text: string): string => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
+
 /**
  * Parses URL query string parameters into an object.
  *
@@ -12,6 +20,9 @@
  * parseQueryString('?foo=bar&baz=qux');
  * // { foo: 'bar', baz: 'qux' }
  * ```
+ *
+ * @remarks
+ * - Text with a malformed escape sequence, such as '50%', is returned as it is
  */
 export function parseQueryString(url: string): Record<string, string> {
   const result: Record<string, string> = {};
@@ -34,8 +45,8 @@ export function parseQueryString(url: string): Record<string, string> {
 
   for (const pair of pairs) {
     const [rawKey, ...rawValues] = pair.split('=');
-    const key = decodeURIComponent(rawKey);
-    const value = decodeURIComponent(rawValues.join('='));
+    const key = decode(rawKey);
+    const value = decode(rawValues.join('='));
     if (key) {
       result[key] = value;
     }

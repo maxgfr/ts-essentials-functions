@@ -13,6 +13,9 @@
  *
  * @throws {TypeError} When arguments are not Date objects
  * @throws {Error} When dates are invalid
+ *
+ * @remarks
+ * - Counts local calendar days, whatever the time of day of both dates
  */
 export const countWeekendDays = (startDate: Date, endDate: Date): number => {
   if (!(startDate instanceof Date) || !(endDate instanceof Date)) {
@@ -22,17 +25,18 @@ export const countWeekendDays = (startDate: Date, endDate: Date): number => {
     throw new Error('Invalid date provided');
   }
 
-  const localStart = new Date(startDate);
-  const localEnd = new Date(endDate);
-
-  if (localStart > localEnd) {
+  if (startDate > endDate) {
     return 0;
   }
 
+  // Whole days are counted: noon exists on every day in every time zone
   let totalWeekends = 0;
-  const current = new Date(localStart);
+  const current = new Date(startDate);
+  current.setHours(12, 0, 0, 0);
+  const lastDay = new Date(endDate);
+  lastDay.setHours(12, 0, 0, 0);
 
-  while (current <= localEnd) {
+  while (current <= lastDay) {
     if (current.getDay() === 0 || current.getDay() === 6) {
       totalWeekends++;
     }

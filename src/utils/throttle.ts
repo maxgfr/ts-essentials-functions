@@ -21,8 +21,8 @@ export const throttle = <T extends (...args: any[]) => any>(
   return (...args: Parameters<T>) => {
     if (!timer) {
       timer = setTimeout(() => {
-        func(...args);
         timer = null;
+        func(...args);
       }, limit);
     }
   };
