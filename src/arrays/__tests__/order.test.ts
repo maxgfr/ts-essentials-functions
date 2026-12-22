@@ -3,11 +3,22 @@ import { orderArraySame } from '../order';
 describe('orderArraySame', () => {
   describe('happy path', () => {
     it('should reorder an array based on the index mapping', () => {
-      const result = orderArraySame(['a', 'b', 'c'], [2, 0, 1]);
-      expect(result).toHaveLength(3);
-      expect(result).toContain('a');
-      expect(result).toContain('b');
-      expect(result).toContain('c');
+      expect(orderArraySame(['a', 'b', 'c'], [2, 0, 1])).toEqual([
+        'c',
+        'a',
+        'b',
+      ]);
+      expect(orderArraySame(['a', 'b', 'c'], [1, 2, 0])).toEqual([
+        'b',
+        'c',
+        'a',
+      ]);
+      expect(orderArraySame(['a', 'b', 'c', 'd'], [3, 2, 0, 1])).toEqual([
+        'd',
+        'c',
+        'a',
+        'b',
+      ]);
     });
 
     it('should produce a deterministic result for a given index mapping', () => {
@@ -17,11 +28,7 @@ describe('orderArraySame', () => {
     });
 
     it('should handle numeric arrays', () => {
-      const result = orderArraySame([10, 20, 30], [1, 2, 0]);
-      expect(result).toHaveLength(3);
-      expect(result).toContain(10);
-      expect(result).toContain(20);
-      expect(result).toContain(30);
+      expect(orderArraySame([10, 20, 30], [1, 2, 0])).toEqual([20, 30, 10]);
     });
   });
 
@@ -36,7 +43,7 @@ describe('orderArraySame', () => {
 
     it('should filter out falsy values before reordering', () => {
       const result = orderArraySame([0, 1, 2, 3] as number[], [0, 1, 2, 3]);
-      expect(result).not.toContain(0);
+      expect(result).toEqual([1, 2, 3]);
     });
 
     it('should handle undefined values in the index mapping by falling back to r[0]', () => {

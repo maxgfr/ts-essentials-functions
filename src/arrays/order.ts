@@ -3,12 +3,12 @@
  *
  * @template T - The element type
  * @param a - The array to reorder
- * @param r - The index mapping array
+ * @param r - For each position of the result, the index to take in `a`
  * @returns A new reordered array (does not mutate input)
  *
  * @example
  * ```typescript
- * const result = orderArraySame(['a', 'b', 'c'], [2, 0, 1]);
+ * orderArraySame(['a', 'b', 'c'], [2, 0, 1]); // ['c', 'a', 'b']
  * ```
  *
  * @remarks
@@ -17,13 +17,5 @@
  */
 export function orderArraySame<T>(a: T[], r: number[]): T[] {
   const result = a.filter(Boolean);
-  let j: number;
-  for (let i = result.length - 1; i > 0; i--) {
-    j = r[i];
-    if (j === undefined || j === null) j = r[0];
-    const temp = result[i];
-    result[i] = result[j];
-    result[j] = temp;
-  }
-  return result;
+  return result.map((_, i) => result[r[i] ?? r[0]]);
 }
