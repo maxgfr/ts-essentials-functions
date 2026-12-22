@@ -20,7 +20,7 @@ pnpm run format                                               # prettier fix
 
 ## Architecture
 
-Zero-dependency TypeScript utility library (82 functions). Every function is in its own file, organized by category:
+Zero-dependency TypeScript utility library (87 functions). Every function is in its own file, organized by category:
 
 ```
 src/
@@ -28,7 +28,7 @@ src/
 ├── arrays/               # array utilities (chunk, unique, groupBy, zip, range, sample, ...)
 ├── objects/              # object utilities (pick, omit, cloneDeep, deepMergeObject, mapKeys, ...)
 ├── strings/              # string utilities (camelCase, snakeCase, slugify, truncate, reverse, ...)
-├── numbers/              # number utilities (clamp, round, randomInt, sum, average)
+├── numbers/              # number utilities (clamp, round, randomInt, sum, average, median)
 ├── utils/                # function utilities (pipe, compose, memoize, once, retry, debounce, ...)
 ├── date/                 # date utilities (addDays, addBusinessDays, isBefore, isAfter, isLeapYear, ...)
 └── web/                  # web utilities (parseQueryString, buildQueryString, escapeHtml, ...)

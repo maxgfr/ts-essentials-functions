@@ -3,6 +3,7 @@
  *
  * @template T - The function type
  * @param fn - The function to memoize
+ * @param keyFn - Derives the cache key from the arguments (default: JSON.stringify)
  * @returns A memoized version of the function
  *
  * @example
@@ -13,17 +14,27 @@
  * });
  * expensiveCalc(5); // Computes and caches
  * expensiveCalc(5); // Returns cached result
+ *
+ * const fullName = memoize(
+ *   (user: { id: number; first: string; last: string }) => `${user.first} ${user.last}`,
+ *   (user) => user.id, // Only the id decides
+ * );
  * ```
  *
  * @remarks
- * - Uses JSON.stringify for cache key generation
+ * - JSON.stringify does not tell undefined, NaN and null apart, nor two functions:
+ *   give a keyFn when the arguments may hold them
  * - Cache persists for the lifetime of the memoized function
  */
-export function memoize<T extends (...args: any[]) => any>(fn: T): T {
-  const cache = new Map<string, ReturnType<T>>();
+export function memoize<T extends (...args: any[]) => any>(
+  fn: T,
+  keyFn: (...args: Parameters<T>) => unknown = (...args) =>
+    JSON.stringify(args),
+): T {
+  const cache = new Map<unknown, ReturnType<T>>();
 
   return ((...args: Parameters<T>): ReturnType<T> => {
-    const key = JSON.stringify(args);
+    const key = keyFn(...args);
     if (cache.has(key)) {
       return cache.get(key)!;
     }

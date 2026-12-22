@@ -130,3 +130,24 @@ describe('memoize', () => {
     });
   });
 });
+
+describe('memoize with a key function', () => {
+  it('should cache by that key', () => {
+    const fn = jest.fn((user: { id: number; name: string }) => user.name);
+    const memoized = memoize(fn, (user) => user.id);
+    expect(memoized({ id: 1, name: 'Alice' })).toBe('Alice');
+    expect(memoized({ id: 1, name: 'Alicia' })).toBe('Alice');
+    expect(memoized({ id: 2, name: 'Bob' })).toBe('Bob');
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+
+  it('should tell apart what JSON.stringify does not', () => {
+    const memoized = memoize(
+      (value: unknown) => String(value),
+      (value) => value,
+    );
+    expect(memoized(null)).toBe('null');
+    expect(memoized(NaN)).toBe('NaN');
+    expect(memoized(undefined)).toBe('undefined');
+  });
+});

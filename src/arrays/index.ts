@@ -15,6 +15,7 @@ export * from './range';
 export * from './removeDuplicateObject';
 export * from './sample';
 export * from './shuffle';
+export * from './sortBy';
 export * from './unique';
 export * from './uniqueBy';
 export * from './zip';

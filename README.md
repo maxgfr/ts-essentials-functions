@@ -2,15 +2,14 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A collection of **82 essential TypeScript utility functions** with zero dependencies. Fully typed, immutable, and tested.
+A collection of **87 essential TypeScript utility functions** with zero dependencies. Fully typed, immutable, and tested.
 
 ## Features
 
 - **Zero dependencies** - No external packages
-- **TypeScript-first** - Full generic type support, no `any` types
+- **TypeScript-first** - Generic types that follow your data
 - **Immutable** - All functions return new values, never mutate inputs
 - **Tested** - Test coverage with comprehensive edge case handling
-- **Tree-shakeable** - Import only what you need
 
 ## Installation
 
@@ -30,6 +29,7 @@ import {
   groupBy,
   unique,
   sample,
+  sortBy,
   pick,
   omit,
   cloneDeep,
@@ -43,6 +43,7 @@ import {
   reverse,
   clamp,
   sum,
+  median,
   range,
   addDays,
   isBefore,
@@ -64,6 +65,9 @@ groupBy(users, (u) => u.role); // Map { 'admin' => [...], 'user' => [...] }
 // Deduplicate an array
 unique([1, 2, 2, 3, 3]); // [1, 2, 3]
 
+// Sort by a derived key, without touching the input
+sortBy(users, (u) => u.name, 'desc'); // Bob, then Alice
+
 // Random element from array
 sample([1, 2, 3, 4, 5]); // e.g. 3
 
@@ -76,7 +80,7 @@ mapKeys({ name: 'Alice' }, (key) => `user_${key}`);
 // { user_name: 'Alice' }
 
 // Deep clone with circular reference support
-const clone = cloneDeep(complexObject);
+const clone = cloneDeep({ a: { b: new Date() } });
 
 // Function composition (left-to-right)
 const transform = pipe(
@@ -86,13 +90,15 @@ const transform = pipe(
 transform(5); // 12
 
 // Memoize expensive computations
-const cachedFn = memoize(expensiveFunction);
+const square = memoize((n: number) => n ** 2);
+square(9); // 81, computed once
 
 // Execute a function only once
-const init = once(() => setupDatabase());
+const init = once(() => console.log('ready'));
+init(); // Logs 'ready' the first time only
 
 // Retry async operations with backoff
-const data = await retry(() => fetchData(), {
+const data = await retry(async () => 'data', {
   maxAttempts: 3,
   delay: 1000,
   backoff: 2,
@@ -106,6 +112,7 @@ reverse('hello'); // 'olleh'
 // Number utilities
 clamp(15, 0, 10); // 10
 sum([1, 2, 3, 4]); // 10
+median([1, 2, 3, 10]); // 2.5
 
 // Generate ranges
 range(0, 5); // [0, 1, 2, 3, 4]
@@ -122,7 +129,7 @@ escapeHtml('<script>alert("xss")</script>');
 
 ## API Reference
 
-### Arrays (20 functions)
+### Arrays (22 functions)
 
 | Function | Description |
 |----------|-------------|
@@ -143,6 +150,8 @@ escapeHtml('<script>alert("xss")</script>');
 | `removeDuplicateObjectInArray(arr, key)` | Removes duplicates by object key |
 | `sample(array)` | Returns a random element from an array |
 | `shuffleArray(array)` | Fisher-Yates shuffle (returns new array) |
+| `shuffleArraySame(a, b)` | Shuffles two arrays with the same order |
+| `sortBy(array, keyFn, direction?)` | Sorts by a derived key, missing keys last |
 | `unique(array)` | Removes duplicate values using Set |
 | `uniqueBy(array, keyFn)` | Removes duplicates by key function |
 | `zip(...arrays)` | Zips multiple arrays into tuples |
@@ -167,24 +176,26 @@ escapeHtml('<script>alert("xss")</script>');
 | `recursiveReplaceKey(obj, replacements, word)` | Recursively replaces string values |
 | `removeEmptyFieldObject(obj)` | Removes undefined fields recursively |
 
-### Strings (7 functions)
+### Strings (8 functions)
 
 | Function | Description |
 |----------|-------------|
 | `camelCase(str)` | Converts string to camelCase |
 | `capitalize(str)` | Capitalizes first letter, lowercases rest |
 | `kebabCase(str)` | Converts string to kebab-case |
+| `pascalCase(str)` | Converts string to PascalCase |
 | `reverse(str)` | Reverses a string |
 | `slugify(str)` | Creates a URL-friendly slug |
 | `snakeCase(str)` | Converts string to snake_case |
 | `truncate(str, maxLength, suffix?)` | Truncates string with suffix (default '...') |
 
-### Numbers (5 functions)
+### Numbers (6 functions)
 
 | Function | Description |
 |----------|-------------|
 | `average(numbers)` | Arithmetic average of an array of numbers |
 | `clamp(value, min, max)` | Constrains a number between bounds |
+| `median(numbers)` | Median of an array of numbers |
 | `randomInt(min, max)` | Random integer in inclusive range |
 | `round(value, decimals)` | Precise rounding avoiding floating point issues |
 | `sum(numbers)` | Sum of an array of numbers |
@@ -195,7 +206,7 @@ escapeHtml('<script>alert("xss")</script>');
 |----------|-------------|
 | `compose(...fns)` | Composes functions right-to-left |
 | `debounce(fn, delay?)` | Debounces function calls |
-| `memoize(fn)` | Caches function results by arguments |
+| `memoize(fn, keyFn?)` | Caches function results by arguments, or by a derived key |
 | `once(fn)` | Executes function only once, caches result |
 | `pipe(...fns)` | Pipes functions left-to-right |
 | `preventMultipleExecution(fn, interval?)` | Prevents rapid re-execution |
@@ -204,7 +215,7 @@ escapeHtml('<script>alert("xss")</script>');
 | `uuidv4()` | Generates UUID v4 string |
 | `wait(ms)` | Async delay |
 
-### Date (14 functions)
+### Date (16 functions)
 
 | Function | Description |
 |----------|-------------|
@@ -214,6 +225,7 @@ escapeHtml('<script>alert("xss")</script>');
 | `countWeekendDays(start, end)` | Counts weekend days in a date range |
 | `diffDays(date1, date2)` | Absolute number of days between dates |
 | `endOfDay(date)` | Returns date at 23:59:59.999 |
+| `endOfMonth(date)` | Returns the last day of the month at 23:59:59.999 |
 | `formatDate(date, withHour?)` | Formats date with zero-padding (YYYY-MM-DD) |
 | `isAfter(date1, date2)` | Checks if date1 is after date2 |
 | `isBefore(date1, date2)` | Checks if date1 is before date2 |
@@ -221,6 +233,7 @@ escapeHtml('<script>alert("xss")</script>');
 | `isSameDay(date1, date2)` | Checks if two dates are on the same day |
 | `isWeekend(date)` | Checks if date is Saturday or Sunday |
 | `startOfDay(date)` | Returns date at 00:00:00.000 |
+| `startOfMonth(date)` | Returns the first day of the month at 00:00:00.000 |
 | `timeZoneTransformer(dateStr, tz?)` | Transforms between UTC and timezone |
 
 ### Web (9 functions)
