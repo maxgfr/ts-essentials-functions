@@ -176,6 +176,17 @@ describe('retry', () => {
       expect(elapsed).toBeLessThan(50);
     });
 
+    it('should refuse a number of attempts that never calls the function', async () => {
+      const fn = jest.fn().mockResolvedValue('ok');
+
+      for (const maxAttempts of [0, -1, NaN, 1.5]) {
+        await expect(retry(fn, { maxAttempts })).rejects.toThrow(
+          'maxAttempts must be a positive integer',
+        );
+      }
+      expect(fn).not.toHaveBeenCalled();
+    });
+
     it('should rethrow non-Error values', async () => {
       const fn = jest.fn().mockRejectedValue('string error');
 
