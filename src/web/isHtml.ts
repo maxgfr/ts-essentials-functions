@@ -12,5 +12,7 @@
  * ```
  */
 export function isHTML(input: string): boolean {
-  return /<[a-z]+\d?(\s+[\w-]+=("[^"]*"|'[^']*'))*\s*\/?>|&#?\w+;/i.test(input);
+  return /<\/?[a-z][a-z\d-]*([\s/]("[^"]*"|'[^']*'|[^<>"'])*)?>|<!(--|doctype\s)|&#?\w+;/i.test(
+    input,
+  );
 }

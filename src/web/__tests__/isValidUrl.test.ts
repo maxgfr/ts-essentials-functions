@@ -89,6 +89,27 @@ describe('isValidUrl', () => {
     it('should return true for URL with country code TLD', () => {
       expect(isValidUrl('https://example.co.uk')).toBe(true);
     });
+
+    it.each([
+      'https://medium.com/@user/post',
+      'https://en.wikipedia.org/wiki/Set_(mathematics)',
+      'https://example.com/a,b;c=1:2',
+      'https://example.com/login?next=https://example.org/a?b',
+      'https://example.com/?ids[]=1&ids[]=2',
+      'https://example.com/#/route?tab=1',
+      'http://localhost:3000/path',
+    ])('should return true for %s', (url) => {
+      expect(isValidUrl(url)).toBe(true);
+    });
+
+    it.each([
+      'https://example.com/<script>',
+      'https://example.com/a b',
+      'https://example.com/"',
+      'http://localhostile',
+    ])('should return false for %s', (url) => {
+      expect(isValidUrl(url)).toBe(false);
+    });
   });
 });
 
@@ -96,6 +117,7 @@ describe('isValidUrl on long input', () => {
   it('should answer at once when the text is not a URL', () => {
     const start = performance.now();
     expect(isValidUrl('a'.repeat(30) + '!')).toBe(false);
+    expect(isValidUrl('a.co' + '/a'.repeat(20000) + '"')).toBe(false);
     expect(performance.now() - start).toBeLessThan(500);
   });
 });

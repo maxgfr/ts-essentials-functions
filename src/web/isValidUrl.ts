@@ -12,14 +12,15 @@
  * ```
  */
 export function isValidUrl(str: string): boolean {
+  // What RFC 3986 allows in a path, plus the brackets seen in many queries
+  const path = "[-a-z\\d%_.~+!$&'()*,;=:@]*";
+  const query = "[-a-z\\d%_.~+!$&'()*,;=:@/?\\[\\]]*";
   const pattern = new RegExp(
-    '^(https?:\\/\\/)?' +
+    '^((https?:\\/\\/)?' +
       '((([a-z\\d]([a-z\\d-]*[a-z\\d])?)\\.)+[a-z]{2,}|' +
-      '((\\d{1,3}\\.){3}\\d{1,3}))' +
-      '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*' +
-      '(\\?[;&a-z\\d%_.~+=-]*)?' +
-      '(\\#[-a-z\\d_]*)?$',
+      '((\\d{1,3}\\.){3}\\d{1,3}))|https?:\\/\\/localhost)' +
+      `(\\:\\d+)?(\\/${path})*(\\?${query})?(\\#${query})?$`,
     'i',
   );
-  return !!pattern.test(str);
+  return pattern.test(str);
 }

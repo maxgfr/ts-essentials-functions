@@ -85,5 +85,25 @@ describe('isHTML', () => {
     it('should handle tags with data attributes', () => {
       expect(isHTML('<div data-value="test">content</div>')).toBe(true);
     });
+
+    it.each([
+      '<img src=x onerror=alert(1)>',
+      '<input disabled>',
+      '<script async src="a.js">',
+      '<a title="1 > 0 < 2">',
+      'text</p>',
+      '<my-element>',
+      '<!-- comment -->',
+      '<!DOCTYPE html>',
+    ])('should return true for %s', (html) => {
+      expect(isHTML(html)).toBe(true);
+    });
+
+    it.each(['Bob <bob@example.com>', 'a <3 b>', 'if a<b then c'])(
+      'should return false for %s',
+      (text) => {
+        expect(isHTML(text)).toBe(false);
+      },
+    );
   });
 });
