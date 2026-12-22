@@ -31,6 +31,12 @@ describe('kebabCase', () => {
     it('should handle single word', () => {
       expect(kebabCase('hello')).toBe('hello');
     });
+
+    it('should keep the letters of every alphabet', () => {
+      expect(kebabCase('grüneStraße 12')).toBe('grüne-straße-12');
+      expect(kebabCase('日本 語')).toBe('日本-語');
+      expect(kebabCase('हिन्दी पाठ')).toBe('हिन्दी-पाठ');
+    });
   });
 
   describe('error handling', () => {

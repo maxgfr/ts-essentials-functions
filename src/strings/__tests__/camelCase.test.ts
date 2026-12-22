@@ -47,6 +47,13 @@ describe('camelCase', () => {
     it('should handle strings with numbers', () => {
       expect(camelCase('hello2world')).toBe('hello2World');
     });
+
+    it('should keep the letters of every alphabet', () => {
+      expect(camelCase('Crème brûlée')).toBe('crèmeBrûlée');
+      expect(camelCase('Crème brûlée'.normalize('NFD'))).toBe('crèmeBrûlée');
+      expect(camelCase('ÉTÉ_INDIEN')).toBe('étéIndien');
+      expect(camelCase('ПриветМир')).toBe('приветМир');
+    });
   });
 
   describe('error handling', () => {
