@@ -3,7 +3,8 @@
  *
  * @template T - The element type
  * @param a - The array to reorder
- * @param r - For each position of the result, the index to take in `a`
+ * @param r - For each position of the result, the index to take in `a`,
+ *   counted without its falsy values. A missing index takes the one of `r[0]`
  * @returns A new reordered array (does not mutate input)
  *
  * @example
@@ -13,7 +14,8 @@
  *
  * @remarks
  * - Does not mutate the input arrays
- * - Filters falsy values before reordering
+ * - Filters falsy values before reordering: the indices refer to the array
+ *   that is left, and the result has its length
  */
 export function orderArraySame<T>(a: T[], r: number[]): T[] {
   const result = a.filter(Boolean);
