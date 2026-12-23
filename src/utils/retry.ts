@@ -1,3 +1,5 @@
+import { wait } from './wait';
+
 /**
  * Retries an async function with configurable attempts and delay.
  *
@@ -39,7 +41,7 @@ export async function retry<T>(
     } catch (error) {
       lastError = error;
       if (attempt < maxAttempts) {
-        await new Promise((resolve) => setTimeout(resolve, currentDelay));
+        await wait(currentDelay);
         currentDelay *= backoff;
       }
     }

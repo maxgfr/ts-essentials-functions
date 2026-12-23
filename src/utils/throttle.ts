@@ -1,3 +1,5 @@
+import { MAX_DELAY } from './_maxDelay';
+
 /**
  * Creates a throttled version of a function that only invokes at most
  * once per `limit` milliseconds.
@@ -20,10 +22,13 @@ export const throttle = <T extends (...args: any[]) => any>(
   let timer: ReturnType<typeof setTimeout> | null = null;
   return (...args: Parameters<T>) => {
     if (!timer) {
-      timer = setTimeout(() => {
-        timer = null;
-        func(...args);
-      }, limit);
+      timer = setTimeout(
+        () => {
+          timer = null;
+          func(...args);
+        },
+        Math.min(limit, MAX_DELAY),
+      );
     }
   };
 };

@@ -1,3 +1,5 @@
+import { MAX_DELAY } from './_maxDelay';
+
 /**
  * Creates a wrapper function that prevents multiple rapid executions.
  * The wrapped function can only be called once per interval period.
@@ -35,9 +37,12 @@ export const preventMultipleExecution = <T extends (...args: any[]) => any>(
         clearTimeout(timer);
       }
 
-      timer = setTimeout(() => {
-        isCalled = false;
-      }, interval);
+      timer = setTimeout(
+        () => {
+          isCalled = false;
+        },
+        Math.min(interval, MAX_DELAY),
+      );
 
       return fn(...args) as ReturnType<T>;
     }

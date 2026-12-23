@@ -67,3 +67,39 @@ describe('once', () => {
     });
   });
 });
+
+describe('once when the function throws', () => {
+  it('should throw the same error on every call, without a new execution', () => {
+    const error = new Error('offline');
+    const fn = jest.fn(() => {
+      throw error;
+    });
+    const onceFn = once(fn);
+
+    for (let call = 0; call < 3; call++) {
+      let caught: unknown;
+      try {
+        onceFn();
+      } catch (e) {
+        caught = e;
+      }
+      expect(caught).toBe(error);
+    }
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('should also throw when the error is undefined', () => {
+    const onceFn = once(() => {
+      throw undefined;
+    });
+    const call = () => {
+      try {
+        onceFn();
+        return 'returned';
+      } catch {
+        return 'threw';
+      }
+    };
+    expect([call(), call()]).toEqual(['threw', 'threw']);
+  });
+});

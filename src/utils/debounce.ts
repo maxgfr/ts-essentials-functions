@@ -1,3 +1,5 @@
+import { MAX_DELAY } from './_maxDelay';
+
 /**
  * Creates a debounced version of a function that delays invoking until
  * after `timeMs` milliseconds have elapsed since the last call.
@@ -22,9 +24,12 @@ export const debounce = <T extends (...args: any[]) => any>(
     if (timer !== null) {
       clearTimeout(timer);
     }
-    timer = setTimeout(() => {
-      timer = null;
-      callback(...args);
-    }, timeMs);
+    timer = setTimeout(
+      () => {
+        timer = null;
+        callback(...args);
+      },
+      Math.min(timeMs, MAX_DELAY),
+    );
   };
 };

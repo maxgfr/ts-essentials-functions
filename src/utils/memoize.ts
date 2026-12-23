@@ -22,7 +22,8 @@
  * ```
  *
  * @remarks
- * - JSON.stringify does not tell undefined, NaN and null apart, nor two functions:
+ * - JSON.stringify does not tell undefined, NaN, Infinity and null apart, nor two
+ *   functions, two Map or two Set:
  *   give a keyFn when the arguments may hold them
  * - Cache persists for the lifetime of the memoized function
  */
