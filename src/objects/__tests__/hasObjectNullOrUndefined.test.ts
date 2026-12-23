@@ -136,3 +136,11 @@ describe('hasObjectNullOrUndefined', () => {
     });
   });
 });
+
+describe('hasObjectNullOrUndefined with symbol keys', () => {
+  it('should check them', () => {
+    const key = Symbol('key');
+    expect(hasObjectNullOrUndefined({ [key]: { a: null } })).toBe(true);
+    expect(hasObjectNullOrUndefined({ [key]: { a: 1 } })).toBe(false);
+  });
+});

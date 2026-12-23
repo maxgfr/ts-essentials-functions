@@ -175,6 +175,11 @@ describe('recursiveReplaceKey', () => {
       expect(result).toEqual({ a: 'replaced' });
     });
 
+    it('should keep a value that has the word but no key of the mapping', () => {
+      const result = recursiveReplaceKey({ a: 'old' }, { older: 'new' }, 'old');
+      expect(result).toEqual({ a: 'old' });
+    });
+
     it('should not replace when word is not detected even if mapping key exists', () => {
       const obj = { a: 'no match here' };
       const result = recursiveReplaceKey(
@@ -196,8 +201,7 @@ describe('recursiveReplaceKey', () => {
         'old',
       );
       expect(result.url).toBe('https://new.example.com');
-      // Circular ref returns original visited object
-      expect(result.self).toBe(obj);
+      expect(result.self).toBe(result);
     });
 
     it('should handle mutual circular references', () => {
@@ -212,6 +216,7 @@ describe('recursiveReplaceKey', () => {
       );
       expect(result.url).toBe('https://new.example.com');
       expect(result.ref.url).toBe('https://new.example.com');
+      expect(result.ref.ref).toBe(result);
     });
   });
 

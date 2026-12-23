@@ -1,3 +1,5 @@
+import { setOwn } from './_ownProperties';
+
 /**
  * Creates a new object with keys transformed by a mapping function.
  *
@@ -32,7 +34,7 @@ export function mapKeys<T>(
   const result: Record<string, T> = {};
 
   for (const [key, value] of Object.entries(obj)) {
-    result[fn(key, value)] = value;
+    setOwn(result, fn(key, value), value);
   }
 
   return result;

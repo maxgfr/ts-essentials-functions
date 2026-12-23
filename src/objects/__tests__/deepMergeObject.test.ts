@@ -109,6 +109,7 @@ describe('deepMergeObject structure', () => {
     const result: Record<string, unknown> = deepMergeObject({}, source);
     expect(result.isAdmin).toBeUndefined();
     expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(Object.keys(result)).toEqual(['a']);
     expect(result.a).toBe(1);
   });
 
@@ -118,5 +119,51 @@ describe('deepMergeObject structure', () => {
     const result = deepMergeObject({ self: { b: 2 } }, source);
     expect(result.a).toBe(1);
     expect(result.self).toBe(result);
+  });
+});
+
+describe('deepMergeObject on shared objects', () => {
+  const graph = (leaf: Record<string, unknown>): Record<string, unknown> => {
+    let result = leaf;
+    for (let level = 0; level < 12; level++) {
+      result = { a: result, b: result };
+    }
+    return result;
+  };
+
+  it('should merge each pair of objects once', () => {
+    let reads = 0;
+    const leaf = {
+      get x() {
+        reads++;
+        return 1;
+      },
+    };
+    let merged: any = deepMergeObject(graph({ y: 2 }), graph(leaf));
+    for (let level = 0; level < 12; level++) {
+      expect(merged.a).toBe(merged.b);
+      merged = merged.a;
+    }
+    expect(merged).toEqual({ x: 1, y: 2 });
+    expect(reads).toBe(1);
+  });
+
+  it('should merge symbol keys', () => {
+    const key = Symbol('key');
+    const merged = deepMergeObject({ [key]: { a: 1 } }, { [key]: { b: 2 } });
+    expect(merged[key]).toEqual({ a: 1, b: 2 });
+  });
+
+  it('should keep the prototype of the target', () => {
+    class Logger {
+      level = 'info';
+      isVerbose(): boolean {
+        return this.level === 'debug';
+      }
+    }
+    const target = { logger: new Logger() };
+    const merged = deepMergeObject(target, { logger: { level: 'debug' } });
+    expect(merged.logger.isVerbose()).toBe(true);
+    expect(target.logger.level).toBe('info');
   });
 });

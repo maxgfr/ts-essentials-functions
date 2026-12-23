@@ -118,3 +118,31 @@ describe('pick', () => {
     });
   });
 });
+
+describe('pick with any kind of key', () => {
+  it('should pick numeric and symbol keys', () => {
+    const key = Symbol('key');
+    const source = { 0: 'a', 1: 'b', [key]: 'c' };
+    expect(pick(source, [0, key])).toStrictEqual({ 0: 'a', [key]: 'c' });
+  });
+
+  it('should pick what a class provides', () => {
+    class User {
+      first = 'Ada';
+      get label(): string {
+        return `user ${this.first}`;
+      }
+    }
+    const user = new User() as unknown as Record<string, unknown>;
+    expect(pick(user, ['label'])).toStrictEqual({ label: 'user Ada' });
+  });
+
+  it('should pick a __proto__ key as a property, if there is one', () => {
+    const source = JSON.parse('{ "__proto__": { "admin": true } }');
+    const result = pick(source, ['__proto__']);
+    expect('admin' in result).toBe(false);
+    expect(JSON.stringify(result)).toBe('{"__proto__":{"admin":true}}');
+    const none: Record<string, unknown> = { a: 1 };
+    expect(Reflect.ownKeys(pick(none, ['__proto__']))).toEqual([]);
+  });
+});

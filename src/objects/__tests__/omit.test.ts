@@ -118,3 +118,24 @@ describe('omit', () => {
     });
   });
 });
+
+describe('omit with any kind of key', () => {
+  it('should omit a numeric key', () => {
+    const result = omit({ 0: 'private', 1: 'public' }, [0]);
+    expect(result).toStrictEqual({ 1: 'public' });
+  });
+
+  it('should omit and keep symbol keys', () => {
+    const secret = Symbol('secret');
+    const open = Symbol('open');
+    const source = { [secret]: 1, [open]: 2, a: 3 };
+    expect(omit(source, [secret, 'a'])).toStrictEqual({ [open]: 2 });
+  });
+
+  it('should keep a __proto__ key as a property', () => {
+    const source = JSON.parse('{ "__proto__": { "admin": true }, "a": 1 }');
+    const result = omit(source, ['a']);
+    expect(result.admin).toBeUndefined();
+    expect(JSON.stringify(result)).toBe('{"__proto__":{"admin":true}}');
+  });
+});

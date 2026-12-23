@@ -273,3 +273,84 @@ describe('cloneDeep', () => {
     });
   });
 });
+
+describe('cloneDeep of shared and special objects', () => {
+  it('should clone a shared built-in object once', () => {
+    const at = new Date(5);
+    const pattern = /a/g;
+    const clone = cloneDeep({ p: at, q: [at], r: pattern, s: pattern });
+    expect(clone.p).not.toBe(at);
+    expect(clone.q[0]).toBe(clone.p);
+    expect(clone.r).not.toBe(pattern);
+    expect(clone.s).toBe(clone.r);
+  });
+
+  it('should keep the prototype of classes that extend a built-in one', () => {
+    class Stack extends Array<number> {
+      top(): number {
+        return this[this.length - 1];
+      }
+    }
+    class Registry extends Map<string, number> {
+      set(): this {
+        throw new Error('read-only');
+      }
+    }
+    class Tags extends Set<string> {
+      add(): this {
+        throw new Error('read-only');
+      }
+    }
+    class Moment extends Date {}
+
+    const registry = new Registry();
+    Map.prototype.set.call(registry, 'a', 1);
+    const tags = new Tags();
+    Set.prototype.add.call(tags, 'x');
+    const clone = cloneDeep({
+      stack: Stack.from([1, 2]) as Stack,
+      registry,
+      tags,
+      at: new Moment(5),
+    });
+
+    expect(clone.stack).toBeInstanceOf(Stack);
+    expect(clone.stack.top()).toBe(2);
+    expect(clone.registry).toBeInstanceOf(Registry);
+    expect(clone.registry.get('a')).toBe(1);
+    expect(clone.tags).toBeInstanceOf(Tags);
+    expect(clone.tags.has('x')).toBe(true);
+    expect(clone.at).toBeInstanceOf(Moment);
+    expect(clone.at.getTime()).toBe(5);
+  });
+
+  it('should keep the holes and the length of an array', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const clone = cloneDeep([1, , 3, ,]);
+    expect(clone).toHaveLength(4);
+    expect(1 in clone).toBe(false);
+    expect(clone[2]).toBe(3);
+  });
+
+  it('should copy the memory of typed arrays', () => {
+    const floats = new Float64Array([1.5, 2.5]);
+    const buffer = Buffer.from('abc');
+    const clone = cloneDeep({ floats, buffer });
+    floats[0] = 0;
+    buffer[0] = 0;
+    expect(clone.floats).toBeInstanceOf(Float64Array);
+    expect([...clone.floats]).toEqual([1.5, 2.5]);
+    expect(Buffer.isBuffer(clone.buffer)).toBe(true);
+    expect(clone.buffer.toString()).toBe('abc');
+  });
+
+  it('should return other built-in objects as they are', () => {
+    const error = new Error('x');
+    const url = new URL('https://example.com');
+    const pending = Promise.resolve();
+    const clone = cloneDeep({ error, url, pending });
+    expect(clone.error).toBe(error);
+    expect(clone.url).toBe(url);
+    expect(clone.pending).toBe(pending);
+  });
+});

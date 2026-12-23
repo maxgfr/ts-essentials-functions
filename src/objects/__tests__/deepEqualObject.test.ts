@@ -227,3 +227,102 @@ describe('deepEqualObject structure', () => {
     expect(deepEqualObject(loop, { next: { next: null } })).toBe(false);
   });
 });
+
+describe('deepEqualObject on shared objects', () => {
+  const graph = (levels: number, leaf: object): Record<string, unknown> => {
+    let result = leaf;
+    for (let level = 0; level < levels; level++) {
+      result = { a: result, b: result };
+    }
+    return result as Record<string, unknown>;
+  };
+
+  it('should compare each pair of objects once', () => {
+    let reads = 0;
+    const leaf = () => ({
+      get value() {
+        reads++;
+        return 1;
+      },
+    });
+    expect(deepEqualObject(graph(16, leaf()), graph(16, leaf()))).toBe(true);
+    expect(reads).toBe(2);
+  });
+
+  it('should compare a pair that differs once', () => {
+    let reads = 0;
+    const leaf = (value: number) => ({
+      get value() {
+        reads++;
+        return value;
+      },
+    });
+    const sets = (value: number) => {
+      const shared = leaf(value);
+      return {
+        s: new Set([
+          [shared, 1],
+          [shared, 2],
+        ]),
+      };
+    };
+    expect(deepEqualObject(sets(1), sets(2))).toBe(false);
+    expect(reads).toBe(2);
+  });
+
+  it('should forget what rested on a pair that proved different', () => {
+    // `inner` is equal to its counterpart only if `item` is, and `end` tells the
+    // items apart after `inner` was compared
+    const node = (end: number) => {
+      const item: Record<string, unknown> = {};
+      const inner = { item };
+      Object.assign(item, { inner, end });
+      return { item, inner };
+    };
+    const [one, two] = [node(1), node(2)];
+    const [sameOne, sameTwo] = [node(1), node(2)];
+    // The first item meets the candidate that differs, then the equal one
+    const left = new Set([one.item, two.item]);
+    const right = new Set([sameTwo.item, sameOne.item]);
+
+    expect(
+      deepEqualObject(
+        { set: left, inner: one.inner },
+        { set: right, inner: sameTwo.inner },
+      ),
+    ).toBe(false);
+    expect(
+      deepEqualObject(
+        { set: left, inner: one.inner },
+        { set: right, inner: sameOne.inner },
+      ),
+    ).toBe(true);
+  });
+
+  it('should compare symbol keys', () => {
+    const key = Symbol('key');
+    expect(deepEqualObject({ [key]: 1 }, { [key]: 1 })).toBe(true);
+    expect(deepEqualObject({ [key]: 1 }, { [key]: 2 })).toBe(false);
+    expect(deepEqualObject({ [key]: 1 }, {})).toBe(false);
+  });
+
+  it('should compare a __proto__ key', () => {
+    const parse = (admin: boolean) =>
+      JSON.parse(`{ "__proto__": { "admin": ${admin} } }`);
+    expect(deepEqualObject(parse(true), parse(true))).toBe(true);
+    expect(deepEqualObject(parse(true), parse(false))).toBe(false);
+    expect(deepEqualObject(parse(true), {})).toBe(false);
+  });
+
+  it('should take the pairs of the caller as equal, and add none', () => {
+    const a = { x: 1 };
+    const b = { x: 2 };
+    const visited = new WeakMap([[a, new WeakSet([b])]]);
+    expect(deepEqualObject({ v: a }, { v: b }, visited)).toBe(true);
+    expect(deepEqualObject({ v: b }, { v: a }, visited)).toBe(false);
+    const given = new WeakMap<object, WeakSet<object>>();
+    expect(deepEqualObject(a, b, given)).toBe(false);
+    expect(deepEqualObject(a, b, given)).toBe(false);
+    expect(given.has(a)).toBe(false);
+  });
+});

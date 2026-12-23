@@ -65,8 +65,6 @@ describe('objectKeyParser', () => {
         items: [{ name: 'a' }, { name: 'b' }],
       };
       const result = objectKeyParser('name', obj, (v) => v.toUpperCase());
-      expect(result.items).toBeDefined();
-      // Array is treated as object, so indexed keys get parsed
       expect((result.items as Record<string, any>)['0']).toEqual({ name: 'A' });
       expect((result.items as Record<string, any>)['1']).toEqual({ name: 'B' });
     });
@@ -125,8 +123,7 @@ describe('objectKeyParser', () => {
       obj.self = obj;
       const result = objectKeyParser('name', obj, (v) => v.toUpperCase());
       expect(result.name).toBe('TEST');
-      // The self-reference returns the original (already-visited) object
-      expect(result.self).toBe(obj);
+      expect(result.self).toBe(result);
     });
 
     it('should handle mutual circular references', () => {
@@ -137,6 +134,7 @@ describe('objectKeyParser', () => {
       const result = objectKeyParser('name', a, (v) => v.toUpperCase());
       expect(result.name).toBe('A');
       expect(result.ref.name).toBe('B');
+      expect(result.ref.ref).toBe(result);
     });
   });
 
@@ -181,5 +179,15 @@ describe('objectKeyParser structure', () => {
     const shared = { name: 'a' };
     const result = objectKeyParser('name', { p: shared, q: shared }, upper);
     expect(result).toEqual({ p: { name: 'A' }, q: { name: 'A' } });
+  });
+});
+
+describe('objectKeyParser on shared objects', () => {
+  it('should call the function once for each object', () => {
+    const fn = jest.fn((value: string) => value.toUpperCase());
+    const shared = { name: 'a' };
+    const result = objectKeyParser('name', { p: shared, q: [shared] }, fn);
+    expect(result).toEqual({ p: { name: 'A' }, q: [{ name: 'A' }] });
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,4 +1,57 @@
 import { isTraversable } from './_isTraversable';
+import { copyOwn, emptyCopy, ownKeys, setOwn } from './_ownProperties';
+
+type AnyObject = Record<string, unknown>;
+
+const isMergeable = (value: unknown): value is AnyObject =>
+  isTraversable(value) && !Array.isArray(value);
+
+const merge = (
+  target: AnyObject,
+  source: AnyObject,
+  current: WeakMap<object, unknown>,
+  merged: WeakMap<object, WeakMap<object, AnyObject>>,
+): AnyObject => {
+  // The source is being merged higher up: a circular reference
+  if (current.has(source)) {
+    return current.get(source) as AnyObject;
+  }
+
+  // The result depends on both objects, so it is remembered for the pair
+  const results = merged.get(source) ?? new WeakMap<object, AnyObject>();
+  merged.set(source, results);
+  const known = results.get(target);
+  if (known) {
+    return known;
+  }
+
+  const result: AnyObject = emptyCopy(target);
+  copyOwn(target, result);
+  current.set(source, result);
+  results.set(target, result);
+
+  for (const key of ownKeys(source) as string[]) {
+    // Never let a source bring this key in, even as an own property: assigning
+    // the result to another object would replace its prototype
+    if (key === '__proto__') {
+      continue;
+    }
+
+    const targetVal = result[key];
+    const sourceVal = source[key];
+
+    setOwn(
+      result,
+      key,
+      isMergeable(targetVal) && isMergeable(sourceVal)
+        ? merge(targetVal, sourceVal, current, merged)
+        : sourceVal,
+    );
+  }
+
+  current.delete(source);
+  return result;
+};
 
 /**
  * Deeply merges two objects, with source values overriding target values.
@@ -19,7 +72,9 @@ import { isTraversable } from './_isTraversable';
  * @remarks
  * - Arrays are replaced, not concatenated
  * - Built-in objects such as Date, Map or Set are replaced, not merged
- * - Handles circular references via WeakMap
+ * - Handles circular references, and merges a pair of objects only once
+ * - The result has the prototype of the target
+ * - A `__proto__` key of the source is ignored
  * - Neither input is mutated
  */
 export function deepMergeObject<
@@ -37,34 +92,5 @@ export function deepMergeObject<
     throw new TypeError('Second argument must be a plain object');
   }
 
-  if (visited.has(source)) {
-    return visited.get(source) as T & U;
-  }
-
-  const result = { ...target } as Record<string, unknown>;
-  visited.set(source, result);
-
-  for (const key of Object.keys(source)) {
-    // Assigning this key would replace the prototype of the result
-    if (key === '__proto__') {
-      continue;
-    }
-
-    const targetVal = result[key];
-    const sourceVal = source[key];
-
-    if (
-      isTraversable(targetVal) &&
-      !Array.isArray(targetVal) &&
-      isTraversable(sourceVal) &&
-      !Array.isArray(sourceVal)
-    ) {
-      result[key] = deepMergeObject(targetVal, sourceVal, visited);
-    } else {
-      result[key] = sourceVal;
-    }
-  }
-
-  visited.delete(source);
-  return result as T & U;
+  return merge(target, source, visited, new WeakMap()) as T & U;
 }

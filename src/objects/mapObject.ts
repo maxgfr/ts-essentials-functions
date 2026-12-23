@@ -1,3 +1,5 @@
+import { setOwn } from './_ownProperties';
+
 /**
  * Maps over the values of an object, creating a new object with transformed values.
  *
@@ -23,7 +25,7 @@ export function mapObject<T, U>(
   const result: Record<string, U> = {};
 
   for (const [key, value] of Object.entries(obj)) {
-    result[key] = fn(value, key);
+    setOwn(result, key, fn(value, key));
   }
 
   return result;

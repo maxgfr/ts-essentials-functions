@@ -70,3 +70,11 @@ describe('mapKeys', () => {
     });
   });
 });
+
+describe('mapKeys to __proto__', () => {
+  it('should create a property', () => {
+    const result = mapKeys({ a: { admin: true } }, () => '__proto__');
+    expect('admin' in result).toBe(false);
+    expect(JSON.stringify(result)).toBe('{"__proto__":{"admin":true}}');
+  });
+});

@@ -1,3 +1,5 @@
+import { ownKeys, setOwn } from './_ownProperties';
+
 /**
  * Creates a new object without the specified keys.
  *
@@ -18,12 +20,15 @@ export function omit<T extends Record<string, unknown>, K extends keyof T>(
   obj: T,
   keys: K[],
 ): Omit<T, K> {
-  const keysToOmit = new Set<PropertyKey>(keys);
+  // An object only has string and symbol keys: 0 names the property '0'
+  const keysToOmit = new Set<PropertyKey>(
+    keys.map((key) => (typeof key === 'number' ? String(key) : key)),
+  );
   const result = {} as Record<string, unknown>;
 
-  for (const key of Object.keys(obj)) {
+  for (const key of ownKeys(obj)) {
     if (!keysToOmit.has(key)) {
-      result[key] = obj[key];
+      setOwn(result, key, obj[key as string]);
     }
   }
 

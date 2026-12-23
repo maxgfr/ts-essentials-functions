@@ -1,3 +1,5 @@
+import { setOwn } from './_ownProperties';
+
 /**
  * Creates a new object with only the specified keys from the source object.
  *
@@ -21,8 +23,12 @@ export function pick<T extends Record<string, unknown>, K extends keyof T>(
   const result = {} as Pick<T, K>;
 
   for (const key of keys) {
-    if (key in obj) {
-      result[key] = obj[key];
+    // Every object inherits __proto__, which is not a property to pick
+    if (
+      key in obj &&
+      (key !== '__proto__' || Object.prototype.hasOwnProperty.call(obj, key))
+    ) {
+      setOwn(result, key, obj[key]);
     }
   }
 

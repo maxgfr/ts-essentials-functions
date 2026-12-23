@@ -1,4 +1,5 @@
-import { isTraversable } from './_isTraversable';
+import { ownKeys, setOwn } from './_ownProperties';
+import { rebuild } from './_rebuild';
 
 /**
  * Recursively removes properties matching default values (NaN, undefined, null, empty string)
@@ -18,6 +19,8 @@ import { isTraversable } from './_isTraversable';
  * ```
  *
  * @remarks
+ * - Class instances keep their prototype
+ * - Circular and shared references lead to the cleaned object
  * - Built-in objects such as Date, Map or Set are kept as they are
  */
 export function cleanObject(
@@ -29,23 +32,17 @@ export function cleanObject(
   const isDefault = (v: unknown) =>
     defaults.some((d) => (Number.isNaN(d) ? Number.isNaN(v) : Object.is(d, v)));
 
-  if (Array.isArray(obj)) {
-    return obj
-      .map((v) => (isTraversable(v) ? cleanObject(v, defaults) : v))
-      .filter((v) => !isDefault(v)) as unknown as Record<string, unknown>;
-  }
-
-  const entries = Object.entries(obj);
-  if (!entries.length) return { ...obj };
-
-  return entries
-    .map(([k, v]): [string, unknown] => [
-      k,
-      isTraversable(v) ? cleanObject(v, defaults) : v,
-    ])
-    .reduce(
-      (acc: Record<string, unknown>, [k, v]) =>
-        isDefault(v) ? acc : { ...acc, [k]: v },
-      {},
-    );
+  return rebuild(obj, (source, copy, walk) => {
+    if (Array.isArray(source)) {
+      source.forEach((item) => {
+        const value = walk(item);
+        if (!isDefault(value)) copy.push(value);
+      });
+      return;
+    }
+    for (const key of ownKeys(source)) {
+      const value = walk(source[key as string]);
+      if (!isDefault(value)) setOwn(copy, key, value);
+    }
+  });
 }

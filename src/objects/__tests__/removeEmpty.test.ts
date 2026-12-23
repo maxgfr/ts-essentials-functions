@@ -69,8 +69,7 @@ describe('removeEmptyFieldObject', () => {
       const result = removeEmptyFieldObject({
         items: [1, 2, 3],
       } as Record<string, any>);
-      // Arrays are recursed into as objects with numeric string keys
-      expect(result.items).toBeDefined();
+      expect(result.items).toEqual([1, 2, 3]);
     });
   });
 
@@ -124,8 +123,7 @@ describe('removeEmptyFieldObject', () => {
       obj.self = obj;
       const result = removeEmptyFieldObject(obj);
       expect(result.a).toBe(1);
-      // Circular ref returns the original visited object
-      expect(result.self).toBe(obj);
+      expect(result.self).toBe(result);
     });
 
     it('should handle mutual circular references', () => {
@@ -136,6 +134,7 @@ describe('removeEmptyFieldObject', () => {
       const result = removeEmptyFieldObject(a);
       expect(result.value).toBe(1);
       expect(result.ref.value).toBe(2);
+      expect(result.ref.ref).toBe(result);
     });
 
     it('should still remove undefined in objects with circular refs', () => {
@@ -144,6 +143,7 @@ describe('removeEmptyFieldObject', () => {
       const result = removeEmptyFieldObject(obj);
       expect(result.a).toBe(1);
       expect('b' in result).toBe(false);
+      expect('b' in result.self).toBe(false);
     });
   });
 
@@ -180,7 +180,7 @@ describe('removeEmptyFieldObject structure', () => {
     });
     expect(Array.isArray(result.list)).toBe(true);
     expect(Object.keys(result.list[0])).toEqual(['a']);
-    expect(result.list).toEqual([{ a: 1 }, undefined, 2]);
+    expect(result.list).toStrictEqual([{ a: 1 }, undefined, 2]);
   });
 
   it('should keep built-in objects', () => {

@@ -179,3 +179,16 @@ describe('cleanObject with built-in objects', () => {
     });
   });
 });
+
+describe('cleanObject structure', () => {
+  it('should close the gaps of an array, holes included', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const list = [1, , null, { a: '', b: 2 }, ''];
+    const result = cleanObject({ list });
+    expect(result).toStrictEqual({ list: [1, { b: 2 }] });
+    // eslint-disable-next-line no-sparse-arrays
+    expect(cleanObject({ list: [1, , null, undefined] }, [null])).toStrictEqual(
+      { list: [1, undefined] },
+    );
+  });
+});

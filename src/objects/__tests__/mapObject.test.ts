@@ -104,3 +104,12 @@ describe('mapObject', () => {
     });
   });
 });
+
+describe('mapObject with a __proto__ key', () => {
+  it('should keep it as a property', () => {
+    const source = JSON.parse('{ "__proto__": { "admin": true } }');
+    const result = mapObject(source, (value) => value);
+    expect('admin' in result).toBe(false);
+    expect(JSON.stringify(result)).toBe('{"__proto__":{"admin":true}}');
+  });
+});

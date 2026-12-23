@@ -148,3 +148,21 @@ describe('diffObject', () => {
     });
   });
 });
+
+describe('diffObject with names that every object inherits', () => {
+  it('should report them like the others', () => {
+    const only: Record<string, unknown> = { constructor: 'x', a: 1 };
+    expect(diffObject({ a: 1 }, only)).toStrictEqual({ constructor: 'x' });
+    expect(diffObject(only, { a: 1 })).toStrictEqual({ constructor: 'x' });
+    const same: Record<string, unknown> = { constructor: Object };
+    expect(diffObject(same, {})).toStrictEqual(same);
+  });
+
+  it('should report a __proto__ key as a property', () => {
+    const source = JSON.parse('{ "__proto__": { "admin": true } }');
+    for (const result of [diffObject(source, {}), diffObject({}, source)]) {
+      expect('admin' in result).toBe(false);
+      expect(JSON.stringify(result)).toBe('{"__proto__":{"admin":true}}');
+    }
+  });
+});

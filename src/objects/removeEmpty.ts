@@ -1,10 +1,11 @@
-import { isTraversable } from './_isTraversable';
+import { copyOwn, ownKeys, setOwn } from './_ownProperties';
+import { rebuild } from './_rebuild';
 
 /**
  * Recursively removes undefined fields from an object.
  *
  * @param obj - The source object
- * @param visited - Internal WeakSet for circular reference protection
+ * @param visited - Objects to leave as they are (default: none)
  * @returns A new object without undefined fields (does not mutate input)
  *
  * @example
@@ -15,30 +16,26 @@ import { isTraversable } from './_isTraversable';
  *
  * @remarks
  * - Arrays stay arrays, and keep their undefined items
+ * - Class instances keep their prototype
+ * - Circular and shared references lead to the new object
  * - Built-in objects such as Date, Map or Set are kept as they are
  */
 export const removeEmptyFieldObject = (
   obj: Record<string, any>,
   visited = new WeakSet(),
-): Record<string, any> => {
-  if (visited.has(obj)) {
-    return obj;
-  }
-  visited.add(obj);
-
-  const result: Record<string, any> = Array.isArray(obj) ? [] : {};
-
-  for (const key of Object.keys(obj)) {
-    if (obj[key] === undefined && !Array.isArray(obj)) {
-      continue;
-    }
-    if (isTraversable(obj[key])) {
-      result[key] = removeEmptyFieldObject(obj[key], visited);
-    } else {
-      result[key] = obj[key];
-    }
-  }
-
-  visited.delete(obj);
-  return result;
-};
+): Record<string, any> =>
+  rebuild(
+    obj,
+    (source, copy, walk) => {
+      if (Array.isArray(source)) {
+        copyOwn(source, copy, walk);
+        return;
+      }
+      for (const key of ownKeys(source)) {
+        if (source[key as string] !== undefined) {
+          setOwn(copy, key, walk(source[key as string]));
+        }
+      }
+    },
+    visited,
+  );

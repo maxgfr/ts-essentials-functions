@@ -1,3 +1,12 @@
+import { isTraversable } from './_isTraversable';
+import { copyOwn, emptyCopy, withPrototypeOf } from './_ownProperties';
+
+// Every kind of typed array inherits this method. The one of a Node.js Buffer
+// would share the memory of the source.
+const typedArraySlice: (this: unknown) => object = Object.getPrototypeOf(
+  Uint8Array.prototype,
+).slice;
+
 /**
  * Creates a deep clone of a value, handling circular references.
  *
@@ -15,9 +24,12 @@
  * ```
  *
  * @remarks
- * - Handles circular references safely
- * - Clones Date, RegExp, Map, Set, Arrays, and plain objects
- * - Primitives are returned as-is
+ * - Handles circular and shared references safely
+ * - Clones Date, RegExp, Map, Set, typed arrays, Arrays, plain objects and
+ *   class instances, and keeps their prototype
+ * - Private fields of a class instance cannot be read, so they are not cloned
+ * - Primitives and other built-in objects, such as Error, Promise or URL, are
+ *   returned as-is
  */
 export function cloneDeep<T>(obj: T, visited = new WeakMap()): T {
   if (obj === null || typeof obj !== 'object') {
@@ -28,47 +40,50 @@ export function cloneDeep<T>(obj: T, visited = new WeakMap()): T {
     return visited.get(obj as object);
   }
 
+  // As a boolean, since TypeScript would exclude every object from what follows
+  if (isTraversable(obj) as boolean) {
+    const clone = emptyCopy(obj);
+    visited.set(obj, clone);
+    copyOwn(obj, clone, (value) => cloneDeep(value, visited));
+    return clone as T;
+  }
+
+  const remember = <C extends object>(clone: C): C => {
+    visited.set(obj as object, withPrototypeOf(obj as object, clone));
+    return clone;
+  };
+
   if (obj instanceof Date) {
-    return new Date(obj.getTime()) as T;
+    return remember(new Date(obj.getTime())) as T;
   }
 
   if (obj instanceof RegExp) {
-    return new RegExp(obj.source, obj.flags) as T;
+    return remember(new RegExp(obj.source, obj.flags)) as T;
   }
 
   if (obj instanceof Map) {
-    const mapClone = new Map();
-    visited.set(obj as object, mapClone);
+    const mapClone = remember(new Map());
     for (const [key, value] of obj) {
-      mapClone.set(cloneDeep(key, visited), cloneDeep(value, visited));
+      Map.prototype.set.call(
+        mapClone,
+        cloneDeep(key, visited),
+        cloneDeep(value, visited),
+      );
     }
     return mapClone as T;
   }
 
   if (obj instanceof Set) {
-    const setClone = new Set();
-    visited.set(obj as object, setClone);
+    const setClone = remember(new Set());
     for (const value of obj) {
-      setClone.add(cloneDeep(value, visited));
+      Set.prototype.add.call(setClone, cloneDeep(value, visited));
     }
     return setClone as T;
   }
 
-  if (Array.isArray(obj)) {
-    const arrClone: unknown[] = [];
-    visited.set(obj as object, arrClone);
-    for (const item of obj) {
-      arrClone.push(cloneDeep(item, visited));
-    }
-    return arrClone as T;
+  if (ArrayBuffer.isView(obj) && !(obj instanceof DataView)) {
+    return remember(typedArraySlice.call(obj)) as T;
   }
 
-  const clone = {} as Record<string, unknown>;
-  visited.set(obj as object, clone);
-
-  for (const key of Object.keys(obj as object)) {
-    clone[key] = cloneDeep((obj as Record<string, unknown>)[key], visited);
-  }
-
-  return clone as T;
+  return obj;
 }

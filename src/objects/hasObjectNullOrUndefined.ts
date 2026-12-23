@@ -1,3 +1,5 @@
+import { ownKeys } from './_ownProperties';
+
 /**
  * Recursively checks if an object contains any null, undefined, or NaN values.
  *
@@ -23,8 +25,7 @@ export const hasObjectNullOrUndefined = (
     if (visited.has(obj)) return false;
     visited.add(obj);
 
-    const keys = Object.keys(obj as Record<string, unknown>);
-    for (const key of keys) {
+    for (const key of ownKeys(obj) as string[]) {
       if (
         hasObjectNullOrUndefined((obj as Record<string, unknown>)[key], visited)
       ) {

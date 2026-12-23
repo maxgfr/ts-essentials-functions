@@ -65,3 +65,10 @@ describe('invertObject', () => {
     });
   });
 });
+
+describe('invertObject with a __proto__ value', () => {
+  it('should create a property', () => {
+    const result = invertObject({ a: '__proto__', b: 'x' });
+    expect(JSON.stringify(result)).toBe('{"__proto__":"a","x":"b"}');
+  });
+});

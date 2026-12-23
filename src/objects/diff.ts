@@ -1,3 +1,14 @@
+import { setOwn } from './_ownProperties';
+
+// `in` would also find what every object inherits, such as `constructor`
+const enumerableKeys = (object: object): Set<string> => {
+  const keys = new Set<string>();
+  for (const key in object) {
+    keys.add(key);
+  }
+  return keys;
+};
+
 /**
  * Detects changes between two objects and returns a partial object
  * containing keys that differ between obj1 and obj2.
@@ -24,16 +35,18 @@ export const diffObject = <T extends Record<string, unknown>>(
   obj2: T = {} as T,
 ): Partial<T> => {
   const result: Partial<T> = {};
+  const keys1 = enumerableKeys(obj1);
+  const keys2 = enumerableKeys(obj2);
 
-  for (const key in obj1) {
-    if (!(key in obj2) || !Object.is(obj1[key], obj2[key])) {
-      result[key] = obj1[key];
+  for (const key of keys1) {
+    if (!keys2.has(key) || !Object.is(obj1[key], obj2[key])) {
+      setOwn(result, key, obj1[key]);
     }
   }
 
-  for (const key in obj2) {
-    if (!(key in obj1)) {
-      result[key] = obj2[key];
+  for (const key of keys2) {
+    if (!keys1.has(key)) {
+      setOwn(result, key, obj2[key]);
     }
   }
 

@@ -1,4 +1,6 @@
 import { isTraversable } from './_isTraversable';
+import { copyOwn } from './_ownProperties';
+import { rebuild } from './_rebuild';
 
 /**
  * Recursively traverses an object and replaces string values that contain
@@ -8,7 +10,7 @@ import { isTraversable } from './_isTraversable';
  * @param object - The source object to process
  * @param objectKeysToReplace - Mapping of substrings to their replacements
  * @param wordToDetect - The word that triggers replacement
- * @param visited - Internal WeakSet for circular reference protection
+ * @param visited - Objects to leave as they are (default: none)
  * @returns A new object with replacements applied (does not mutate input)
  *
  * @example
@@ -20,8 +22,8 @@ import { isTraversable } from './_isTraversable';
  *
  * @remarks
  * - Does not mutate the input object
- * - Handles circular references safely
- * - Handles arrays
+ * - Circular and shared references lead to the new object
+ * - Arrays stay arrays, and class instances keep their prototype
  * - Built-in objects such as Date, Map or Set are kept as they are
  */
 export const recursiveReplaceKey = <T extends Record<string, any>>(
@@ -34,37 +36,20 @@ export const recursiveReplaceKey = <T extends Record<string, any>>(
     return object;
   }
 
-  if (visited.has(object)) {
-    return object;
-  }
-  visited.add(object);
+  const replace = (text: string): string => {
+    if (!text.includes(wordToDetect)) return text;
+    const match = Object.entries(objectKeysToReplace).find(([keyToReplace]) =>
+      text.includes(keyToReplace),
+    );
+    return match ? match[1] : text;
+  };
 
-  const result: any = Array.isArray(object) ? [] : {};
-
-  for (const [key, value] of Object.entries(object)) {
-    if (isTraversable(value)) {
-      result[key] = recursiveReplaceKey(
-        value,
-        objectKeysToReplace,
-        wordToDetect,
-        visited,
-      );
-    } else if (typeof value === 'string' && value.includes(wordToDetect)) {
-      let replaced = value;
-      for (const [keyToReplace, valueToReplace] of Object.entries(
-        objectKeysToReplace,
-      )) {
-        if (replaced.includes(keyToReplace)) {
-          replaced = valueToReplace;
-          break;
-        }
-      }
-      result[key] = replaced;
-    } else {
-      result[key] = value;
-    }
-  }
-
-  visited.delete(object);
-  return result as T;
+  return rebuild(
+    object,
+    (source, copy, walk) =>
+      copyOwn(source, copy, (value) =>
+        typeof value === 'string' ? replace(value) : walk(value),
+      ),
+    visited,
+  );
 };

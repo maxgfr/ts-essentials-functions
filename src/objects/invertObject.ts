@@ -1,3 +1,5 @@
+import { setOwn } from './_ownProperties';
+
 /**
  * Inverts an object's keys and values.
  *
@@ -26,7 +28,7 @@ export function invertObject<V extends string | number>(
   const result: Record<string, string> = {};
 
   for (const [key, value] of Object.entries(obj)) {
-    result[String(value)] = key;
+    setOwn(result, String(value), key);
   }
 
   return result;
