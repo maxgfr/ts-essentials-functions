@@ -201,6 +201,13 @@ describe('deepEqualObject structure', () => {
       [new Map([['k', 1]]), new Map([['k', 1]]), new Map([['k', 2]])],
       [new Error('a'), new Error('a'), new Error('b')],
       [new Uint8Array([1]), new Uint8Array([1]), new Uint8Array([2])],
+      [new URL('http://a'), new URL('http://a'), new URL('http://b')],
+      [
+        new URLSearchParams('a=1'),
+        new URLSearchParams('a=1'),
+        new URLSearchParams('a=2'),
+      ],
+      [Object(1), Object(1), Object(2)],
     ];
     for (const [value, same, other] of cases) {
       expect(deepEqualObject({ value }, { value: same })).toBe(true);

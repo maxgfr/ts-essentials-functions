@@ -1,6 +1,10 @@
+import { isTraversable } from './_isTraversable';
 import { ownKeys } from './_ownProperties';
 
 const tagOf = (value: object): string => Object.prototype.toString.call(value);
+
+const textOf = (value: object): string =>
+  typeof value.toString === 'function' ? value.toString() : '';
 
 /** Pairs of objects, whose comparison is remembered so that it runs once. */
 class Pairs {
@@ -100,6 +104,9 @@ const equalObjects = (
   if (a instanceof Error && b instanceof Error) {
     if (a.name !== b.name || a.message !== b.message) return false;
   }
+  // Other built-in objects, such as URL, have no key for what they hold, but
+  // most of them write it as text
+  if (!isTraversable(a) && textOf(a) !== textOf(b)) return false;
   return equalKeys(
     a as Record<PropertyKey, unknown>,
     b as Record<PropertyKey, unknown>,
@@ -153,7 +160,8 @@ function equalValues(a: unknown, b: unknown, comparison: Comparison): boolean {
  *   objects only once
  * - Compares own enumerable properties, symbols included. The class is ignored
  * - Compares primitives with Object.is
- * - Compares the content of Date, RegExp, Map, Set and Error objects
+ * - Compares the content of Date, RegExp, Map, Set and Error objects, and the
+ *   text of the other built-in objects, such as URL or URLSearchParams
  * - Null-safe: null !== {}
  */
 export const deepEqualObject = (
