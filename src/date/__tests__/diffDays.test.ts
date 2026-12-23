@@ -108,3 +108,13 @@ describe('diffDays', () => {
     });
   });
 });
+
+describe('diffDays in the first century', () => {
+  it('should not read the year 99 as 1999', () => {
+    const before = new Date(2000, 11, 31);
+    before.setFullYear(99);
+    const after = new Date(2000, 0, 1);
+    after.setFullYear(100);
+    expect(diffDays(before, after)).toBe(1);
+  });
+});

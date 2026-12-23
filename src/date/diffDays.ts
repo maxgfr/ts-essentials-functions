@@ -1,3 +1,5 @@
+import { asUtc } from './_asUtc';
+
 /**
  * Calculates the number of calendar days between two dates.
  *
@@ -22,8 +24,8 @@ export function diffDays(date1: Date, date2: Date): number {
   }
 
   const msPerDay = 1000 * 60 * 60 * 24;
-  const utc1 = Date.UTC(date1.getFullYear(), date1.getMonth(), date1.getDate());
-  const utc2 = Date.UTC(date2.getFullYear(), date2.getMonth(), date2.getDate());
+  const utcDay = (date: Date): number =>
+    asUtc(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
-  return Math.abs(Math.round((utc2 - utc1) / msPerDay));
+  return Math.abs(Math.round((utcDay(date2) - utcDay(date1)) / msPerDay));
 }
