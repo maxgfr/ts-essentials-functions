@@ -50,14 +50,14 @@ describe('orderArraySame', () => {
       const input = ['a', 'b', 'c'];
       const indices = [0, undefined as unknown as number, 1];
       const result = orderArraySame(input, indices);
-      expect(result).toHaveLength(3);
+      expect(result).toEqual(['a', 'a', 'b']);
     });
 
     it('should handle null values in the index mapping by falling back to r[0]', () => {
       const input = ['a', 'b', 'c'];
       const indices = [0, null as unknown as number, 1];
       const result = orderArraySame(input, indices);
-      expect(result).toHaveLength(3);
+      expect(result).toEqual(['a', 'a', 'b']);
     });
   });
 
