@@ -1,3 +1,4 @@
+import { buildQueryString } from '../buildQueryString';
 import { parseQueryString } from '../parseQueryString';
 
 describe('parseQueryString', () => {
@@ -118,5 +119,39 @@ describe('parseQueryString with a malformed escape sequence', () => {
       discount: '50%',
       a: ' b',
     });
+  });
+});
+
+describe('parseQueryString on text without a question mark', () => {
+  it.each([
+    { q: 'café a' },
+    { a: '1', b: 'x=y&z' },
+    { redirect: 'https://example.com/?a=1#b', 'my key/:?': '' },
+    { discount: '50%', plus: 'a+b' },
+    JSON.parse('{ "__proto__": "x", "a": "1" }'),
+  ])('should read back what buildQueryString makes of %j', (params) => {
+    expect(JSON.stringify(parseQueryString(buildQueryString(params)))).toBe(
+      JSON.stringify(params),
+    );
+  });
+
+  it('should read raw values, up to the hash', () => {
+    expect(parseQueryString('next=/home&url=http://a.b#x=1')).toEqual({
+      next: '/home',
+      url: 'http://a.b',
+    });
+  });
+
+  it.each([
+    'https://example.com/a=b',
+    'https://example.com#a=b',
+    'example.com#a=b',
+    'example.com/a=b&c=d',
+    '/path/a=b',
+    '#a=b',
+    'mailto:a=b',
+    'example.com',
+  ])('should find no parameter in the URL %s', (url) => {
+    expect(parseQueryString(url)).toEqual({});
   });
 });

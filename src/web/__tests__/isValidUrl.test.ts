@@ -121,3 +121,46 @@ describe('isValidUrl on long input', () => {
     expect(performance.now() - start).toBeLessThan(500);
   });
 });
+
+describe('isValidUrl with ports and IP addresses', () => {
+  it.each([
+    'https://example.com:65535',
+    'https://example.com:0',
+    'http://255.255.255.255/',
+    'http://[::1]:8080/',
+    'http://[::]',
+    'https://[2001:db8::8a2e:370:7334]/path?q=1#top',
+    'https://[2001:DB8:0:0:8:800:200C:417A]',
+    'http://[1::]:80',
+    'http://[::ffff:192.168.1.1]',
+    'http://localhost:65535',
+  ])('should return true for %s', (url) => {
+    expect(isValidUrl(url)).toBe(true);
+  });
+
+  it.each([
+    'https://example.com:65536',
+    'https://example.com:99999',
+    'http://localhost:99999',
+    'http://[::1]:99999',
+    'https://example.com:',
+    '256.1.1.1',
+    'http://1.2.3.999',
+    '1.2.3',
+    'http://[]',
+    'http://[:]',
+    'http://[1::2::3]',
+    'http://[1:2:3:4:5:6:7]',
+    'http://[1:2:3:4:5:6:7:8:9]',
+    'http://[1:2:3:4::5:6:7:8]',
+    'http://[12345::1]',
+    'http://[g::1]',
+    'http://[1.2.3.4]',
+    'http://[::1.2.3.256]',
+    'http://[::1',
+    'http://::1',
+    '[::1]:8080',
+  ])('should return false for %s', (url) => {
+    expect(isValidUrl(url)).toBe(false);
+  });
+});

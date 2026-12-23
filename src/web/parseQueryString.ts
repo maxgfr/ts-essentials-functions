@@ -1,3 +1,5 @@
+import { setOwn } from '../objects/_ownProperties';
+
 const decode = (text: string): string => {
   try {
     return decodeURIComponent(text);
@@ -19,19 +21,25 @@ const decode = (text: string): string => {
  *
  * parseQueryString('?foo=bar&baz=qux');
  * // { foo: 'bar', baz: 'qux' }
+ *
+ * parseQueryString('foo=bar&baz=qux'); // As buildQueryString returns it
+ * // { foo: 'bar', baz: 'qux' }
  * ```
  *
  * @remarks
+ * - Text without `?` is a query string when a `=` comes before any `/` or `:`,
+ *   and a URL without parameters otherwise
  * - Text with a malformed escape sequence, such as '50%', is returned as it is
  */
 export function parseQueryString(url: string): Record<string, string> {
   const result: Record<string, string> = {};
   const queryStart = url.indexOf('?');
 
-  if (queryStart === -1) {
+  if (queryStart === -1 && !/^[^/:#=]*=/.test(url)) {
     return result;
   }
 
+  // Without `?`, this is the whole text
   const queryString = url.slice(queryStart + 1);
   const hashIndex = queryString.indexOf('#');
   const cleanQuery =
@@ -48,7 +56,7 @@ export function parseQueryString(url: string): Record<string, string> {
     const key = decode(rawKey);
     const value = decode(rawValues.join('='));
     if (key) {
-      result[key] = value;
+      setOwn(result, key, value);
     }
   }
 

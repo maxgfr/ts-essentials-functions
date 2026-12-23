@@ -1,3 +1,5 @@
+import { ipv4 } from './_ipAddress';
+
 /**
  * Validates if a string is a valid email address.
  *
@@ -11,7 +13,9 @@
  * ```
  */
 export const isValidMail = (email: string): boolean => {
-  const regex =
-    /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+  const localPart = /(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))/
+    .source;
+  const domain = /(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,})/.source;
+  const regex = new RegExp(`^${localPart}@(\\[${ipv4}\\]|${domain})$`);
   return regex.test(email);
 };

@@ -95,3 +95,13 @@ describe('isValidMail', () => {
     });
   });
 });
+
+describe('isValidMail with an IP address', () => {
+  it('should refuse a number above 255', () => {
+    expect(isValidMail('user@[255.255.255.255]')).toBe(true);
+    expect(isValidMail('user@[256.1.1.1]')).toBe(false);
+    expect(isValidMail('user@[1.2.3.999]')).toBe(false);
+    expect(isValidMail('user@[1.2.3]')).toBe(false);
+    expect(isValidMail('user@1.2.3.4')).toBe(false);
+  });
+});
