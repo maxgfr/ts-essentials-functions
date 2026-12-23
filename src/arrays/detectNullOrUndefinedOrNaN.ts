@@ -13,5 +13,10 @@ import { hasObjectNullOrUndefined } from '../objects';
  * detectNullOrUndefinedOrNaNInArray([{ a: undefined }]); // true
  * ```
  */
-export const detectNullOrUndefinedOrNaNInArray = (array: unknown[]): boolean =>
-  array.some((item) => hasObjectNullOrUndefined(item));
+export const detectNullOrUndefinedOrNaNInArray = (
+  array: unknown[],
+): boolean => {
+  // Shared, so that an object found in several items is checked once
+  const visited = new WeakSet();
+  return array.some((item) => hasObjectNullOrUndefined(item, visited));
+};

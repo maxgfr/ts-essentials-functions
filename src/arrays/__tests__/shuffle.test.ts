@@ -54,6 +54,22 @@ describe('shuffleArray', () => {
   });
 
   describe('randomness', () => {
+    it('should follow the Fisher-Yates algorithm', () => {
+      const random = jest.spyOn(Math, 'random');
+      try {
+        random.mockReturnValue(0);
+        expect(shuffleArray([1, 2, 3, 4])).toEqual([2, 3, 4, 1]);
+        expect(shuffleArraySame([1, 2, 3], ['a', 'b', 'c'])).toEqual([
+          [2, 3, 1],
+          ['b', 'c', 'a'],
+        ]);
+        random.mockReturnValue(0.999);
+        expect(shuffleArray([1, 2, 3, 4])).toEqual([1, 2, 3, 4]);
+      } finally {
+        random.mockRestore();
+      }
+    });
+
     it('should produce different orderings over many runs (statistical)', () => {
       const input = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
       const results = new Set<string>();
@@ -76,19 +92,18 @@ describe('shuffleArraySame', () => {
     });
 
     it('should maintain correspondence between shuffled arrays', () => {
-      // Use a seeded approach: run many times and verify
-      // that the mapping is consistent
       const a = [1, 2, 3, 4, 5];
-      const b = ['a', 'b', 'c', 'd', 'e'];
+      const partner = (value: number) => 'abcde'[value - 1];
+      const orders = new Set<string>();
 
-      // Since shuffleArraySame filters falsy values from a,
-      // all elements of a are truthy so they all stay
-      const [shuffledA, shuffledB] = shuffleArraySame(a, b);
+      for (let run = 0; run < 50; run++) {
+        const [shuffledA, shuffledB] = shuffleArraySame(a, a.map(partner));
+        expect([...shuffledA].sort()).toEqual(a);
+        expect(shuffledB).toEqual(shuffledA.map(partner));
+        orders.add(shuffledB.join());
+      }
 
-      expect(shuffledA).toHaveLength(5);
-      expect(shuffledB).toHaveLength(5);
-      expect(shuffledA.sort()).toEqual([1, 2, 3, 4, 5]);
-      expect(shuffledB.sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+      expect(orders.size).toBeGreaterThan(1);
     });
   });
 

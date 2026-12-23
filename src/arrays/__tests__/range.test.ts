@@ -78,3 +78,36 @@ describe('range with fractional steps', () => {
     expect(range(0, 5, 10)).toEqual([0]);
   });
 });
+
+describe('range and the precision of numbers', () => {
+  it('should keep a last value that is close to the end but before it', () => {
+    expect(range(0, 2000000001, 2000000000)).toEqual([0, 2000000000]);
+    expect(range(0, -2000000001, -2000000000)).toEqual([0, -2000000000]);
+    const max = Number.MAX_SAFE_INTEGER;
+    expect(range(0, max, max - 1)).toEqual([0, max - 1]);
+    expect(range(0, 1000000.0001, 1000000)).toEqual([0, 1000000]);
+  });
+
+  it('should count decimals as they are written', () => {
+    expect(range(-0.9, 0, 0.3)).toHaveLength(3);
+    expect(range(1000000001.45, 999999990.65, -0.3)).toHaveLength(36);
+    expect(range(0, 0.1 + 0.2, 0.1)).toHaveLength(3);
+  });
+
+  it('should handle a distance above the largest number', () => {
+    const values = range(-1.5e308, 1.5e308, 1e308);
+    expect(values).toHaveLength(3);
+    expect(values[0]).toBe(-1.5e308);
+    expect(values[2] / 5e307).toBeCloseTo(1, 12);
+  });
+
+  it('should always contain the start', () => {
+    expect(range(0, 1e-320, 1e300)).toEqual([0]);
+    expect(range(1, 1 + Number.EPSILON, 0.5)).toEqual([1]);
+    expect(range(0, 5, Infinity)).toEqual([0]);
+  });
+
+  it('should refuse a range without end', () => {
+    expect(() => range(0, Infinity)).toThrow(RangeError);
+  });
+});

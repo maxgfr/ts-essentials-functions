@@ -144,7 +144,7 @@ escapeHtml('<script>alert("xss")</script>');
 | `groupBy(array, keyFn)` | Groups elements by a derived key |
 | `intersection(a1, a2)` | Elements present in both arrays |
 | `nonNullable(value)` | Type guard for non-null/undefined values |
-| `orderArraySame(array, indices)` | Reorders array by index mapping |
+| `orderArraySame(array, indices)` | Drops the falsy values, then reorders by index mapping |
 | `partition(array, predicate)` | Splits array into [matching, nonMatching] |
 | `range(start, end, step?)` | Generates an array of numbers |
 | `removeDuplicateObjectInArray(arr, key)` | Removes duplicates by object key |
@@ -161,7 +161,7 @@ escapeHtml('<script>alert("xss")</script>');
 | Function | Description |
 |----------|-------------|
 | `cleanObject(obj, defaults?)` | Recursively removes default values (null, undefined, NaN, '') |
-| `cloneDeep(obj)` | Deep clone with circular reference handling |
+| `cloneDeep(obj)` | Deep clone that keeps prototypes and circular references |
 | `deepEqualObject(a, b)` | Deep equality comparison |
 | `deepMergeObject(target, source)` | Recursively merges two objects |
 | `diffObject(obj1, obj2)` | Returns keys/values that differ between objects |
@@ -207,7 +207,7 @@ escapeHtml('<script>alert("xss")</script>');
 | `compose(...fns)` | Composes functions right-to-left |
 | `debounce(fn, delay?)` | Debounces function calls |
 | `memoize(fn, keyFn?)` | Caches function results by arguments, or by a derived key |
-| `once(fn)` | Executes function only once, caches result |
+| `once(fn)` | Executes function only once, caches its result or its error |
 | `pipe(...fns)` | Pipes functions left-to-right |
 | `preventMultipleExecution(fn, interval?)` | Prevents rapid re-execution |
 | `retry(fn, options?)` | Retries async function with backoff |
@@ -234,7 +234,7 @@ escapeHtml('<script>alert("xss")</script>');
 | `isWeekend(date)` | Checks if date is Saturday or Sunday |
 | `startOfDay(date)` | Returns date at 00:00:00.000 |
 | `startOfMonth(date)` | Returns the first day of the month at 00:00:00.000 |
-| `timeZoneTransformer(dateStr, tz?)` | Transforms between UTC and timezone |
+| `timeZoneTransformer(dateStr, tz?)` | Gives a date in UTC and as the clock of a timezone shows it |
 
 ### Web (9 functions)
 
@@ -247,7 +247,7 @@ escapeHtml('<script>alert("xss")</script>');
 | `isValidMail(email)` | Validates email format |
 | `isValidUrl(str)` | Validates URL format |
 | `objectToFormData(object)` | Converts object to FormData |
-| `parseQueryString(url)` | Parses URL query parameters |
+| `parseQueryString(url)` | Parses the parameters of a URL or of a query string |
 | `stripSimpleHtmlTags(text)` | Strips HTML tags from string |
 
 ## License

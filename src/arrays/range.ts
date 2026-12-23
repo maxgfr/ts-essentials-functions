@@ -15,6 +15,10 @@
  *
  * @throws {TypeError} When start or end is not a valid number
  * @throws {RangeError} When step is zero or has wrong sign for the direction
+ *
+ * @remarks
+ * - With decimals, a value that only differs from the end by a rounding error
+ *   counts as the end: range(0, 0.9, 0.3) stops at 0.6
  */
 export function range(start: number, end: number, step?: number): number[] {
   if (typeof start !== 'number' || isNaN(start)) {
@@ -40,12 +44,25 @@ export function range(start: number, end: number, step?: number): number[] {
     );
   }
 
-  // Count the steps instead of adding them up, so that rounding errors neither
-  // accumulate nor let the excluded end in, as in range(0, 1, 0.1)
-  const steps = (end - start) / s;
-  const nearest = Math.round(steps);
-  const length =
-    Math.abs(steps - nearest) < 1e-9 * nearest ? nearest : Math.ceil(steps);
+  // Work at a smaller scale when the distance exceeds the largest number
+  const scale = Number.isFinite(end - start) ? 1 : 4;
+  const from = start / scale;
+  const to = end / scale;
+  const by = s / scale;
+  // Count the steps instead of adding them up, so that rounding errors do not
+  // accumulate
+  const valueAt = (i: number) => from + (i && i * by);
 
-  return Array.from({ length }, (_, i) => start + i * s);
+  // Integers are exact. Decimals carry the rounding error of the three numbers
+  // and of both operations, which would let the excluded end in
+  const noise = [start, end, s].every(Number.isInteger)
+    ? 0
+    : 4 * Number.EPSILON * Math.max(Math.abs(from), Math.abs(to));
+
+  let length = Math.floor((to - from) / by);
+  if (length < 1 || (to - valueAt(length)) * direction > noise) {
+    length++;
+  }
+
+  return Array.from({ length }, (_, i) => valueAt(i) * scale);
 }

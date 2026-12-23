@@ -119,3 +119,19 @@ describe('detectNullOrUndefinedOrNaNInArray after a valid nested value', () => {
     expect(detectNullOrUndefinedOrNaNInArray(loop)).toBe(false);
   });
 });
+
+describe('detectNullOrUndefinedOrNaNInArray on shared objects', () => {
+  it('should check an object found in several items once', () => {
+    let reads = 0;
+    const shared = {
+      get value() {
+        reads++;
+        return 1;
+      },
+    };
+    const items = [shared, [shared], { shared }];
+    expect(detectNullOrUndefinedOrNaNInArray(items)).toBe(false);
+    expect(reads).toBe(1);
+    expect(detectNullOrUndefinedOrNaNInArray([...items, null])).toBe(true);
+  });
+});
