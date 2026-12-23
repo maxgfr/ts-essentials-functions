@@ -1,3 +1,5 @@
+import { addUp } from './_total';
+
 /**
  * Calculates the arithmetic average of an array of numbers.
  *
@@ -27,5 +29,6 @@ export function average(numbers: number[]): number {
     }
   }
 
-  return numbers.reduce((acc, n) => acc + n, 0) / numbers.length;
+  const { total, scale } = addUp(numbers);
+  return (total / numbers.length) * scale;
 }

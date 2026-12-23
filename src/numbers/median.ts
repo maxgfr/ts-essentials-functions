@@ -1,3 +1,5 @@
+import { average } from './average';
+
 /**
  * Calculates the median of an array of numbers.
  *
@@ -32,5 +34,5 @@ export function median(numbers: number[]): number {
 
   return sorted.length % 2 === 1
     ? sorted[middle]
-    : (sorted[middle - 1] + sorted[middle]) / 2;
+    : average([sorted[middle - 1], sorted[middle]]);
 }

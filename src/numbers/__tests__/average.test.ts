@@ -39,3 +39,18 @@ describe('average', () => {
     });
   });
 });
+
+describe('average of extreme numbers', () => {
+  it('should not overflow', () => {
+    const max = Number.MAX_VALUE;
+    expect(average([1e308, 1e308])).toBe(1e308);
+    expect(average([max, max, max])).toBe(max);
+    expect(average([-max, -max, -max, -max, -max]) / -max).toBeCloseTo(1, 12);
+    expect(average([1e308, 1e308, -1e308, -1e308])).toBe(0);
+  });
+
+  it('should keep infinite values', () => {
+    expect(average([1, Infinity])).toBe(Infinity);
+    expect(average([Infinity, -Infinity])).toBeNaN();
+  });
+});

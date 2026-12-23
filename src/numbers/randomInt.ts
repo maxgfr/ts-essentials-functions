@@ -26,5 +26,11 @@ export function randomInt(min: number, max: number): number {
     throw new RangeError('min must be less than or equal to max');
   }
 
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  const count = max - min + 1;
+  if (!Number.isFinite(count)) {
+    // The distance exceeds the largest number, but no weighted average does
+    const weight = Math.random();
+    return Math.floor(min * (1 - weight) + max * weight);
+  }
+  return Math.floor(Math.random() * count) + min;
 }

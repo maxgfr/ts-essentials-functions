@@ -1,3 +1,5 @@
+import { addUp } from './_total';
+
 /**
  * Calculates the sum of an array of numbers.
  *
@@ -23,5 +25,6 @@ export function sum(numbers: number[]): number {
     }
   }
 
-  return numbers.reduce((acc, n) => acc + n, 0);
+  const { total, scale } = addUp(numbers);
+  return total * scale;
 }

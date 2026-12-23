@@ -26,3 +26,19 @@ describe('median', () => {
     expect(() => median([])).toThrow(RangeError);
   });
 });
+
+describe('median of extreme numbers', () => {
+  it('should not overflow', () => {
+    expect(median([1e308, 1e308])).toBe(1e308);
+    expect(median([-1.5e308, -1e308]) / -1.25e308).toBeCloseTo(1, 12);
+    expect(median([Number.MAX_VALUE, Number.MAX_VALUE])).toBe(Number.MAX_VALUE);
+  });
+
+  it('should not underflow', () => {
+    expect(median([Number.MIN_VALUE, Number.MIN_VALUE])).toBe(Number.MIN_VALUE);
+  });
+
+  it('should keep infinite values', () => {
+    expect(median([1, Infinity])).toBe(Infinity);
+  });
+});

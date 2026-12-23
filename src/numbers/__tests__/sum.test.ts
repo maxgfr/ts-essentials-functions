@@ -49,3 +49,15 @@ describe('sum', () => {
     });
   });
 });
+
+describe('sum of extreme numbers', () => {
+  it('should not overflow on the way to a finite total', () => {
+    expect(sum([1e308, 1e308, -1e308])).toBe(1e308);
+    expect(sum([-1e308, -1e308, 1e308])).toBe(-1e308);
+  });
+
+  it('should be infinite when the total is', () => {
+    expect(sum([1e308, 1e308])).toBe(Infinity);
+    expect(sum([1, -Infinity])).toBe(-Infinity);
+  });
+});

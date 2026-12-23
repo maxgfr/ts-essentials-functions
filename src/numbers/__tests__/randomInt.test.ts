@@ -52,3 +52,27 @@ describe('randomInt', () => {
     });
   });
 });
+
+describe('randomInt over its whole range', () => {
+  const draw = (random: number, min: number, max: number): number => {
+    const spy = jest.spyOn(Math, 'random').mockReturnValue(random);
+    try {
+      return randomInt(min, max);
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  it('should reach both bounds', () => {
+    expect(draw(0, 1, 6)).toBe(1);
+    expect(draw(1 - 2 ** -53, 1, 6)).toBe(6);
+    expect(draw(0, -6, -1)).toBe(-6);
+    expect(draw(1 - 2 ** -53, -6, -1)).toBe(-1);
+  });
+
+  it('should stay finite when the distance exceeds the largest number', () => {
+    expect(draw(0, -1.5e308, 1.5e308)).toBe(-1.5e308);
+    expect(draw(0.5, -1.5e308, 1.5e308)).toBe(0);
+    expect(draw(0.75, -1.5e308, 1.5e308)).toBe(7.5e307);
+  });
+});
