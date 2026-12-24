@@ -13,7 +13,7 @@
  * ```
  */
 export function stripSimpleHtmlTags(text: string): string {
-  return text.replace(/<(?:.|\n)*?>/gm, '');
+  return text.replace(/<[\s\S]*?>/g, '');
 }
 
 /**

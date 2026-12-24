@@ -82,3 +82,14 @@ describe('removeTag (deprecated alias)', () => {
     expect(removeTag('<div>content</div>')).toBe('content');
   });
 });
+
+describe('stripSimpleHtmlTags on tags over several lines', () => {
+  it.each(['\n', '\r\n', '\r', '\u2028'])(
+    'should remove a tag cut by %j',
+    (lineBreak) => {
+      expect(
+        stripSimpleHtmlTags(`<a${lineBreak} href="/x">link</a${lineBreak}>`),
+      ).toBe('link');
+    },
+  );
+});
