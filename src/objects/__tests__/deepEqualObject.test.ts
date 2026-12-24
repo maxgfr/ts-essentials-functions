@@ -359,4 +359,24 @@ describe('deepEqualObject on shared objects', () => {
       );
     }
   });
+
+  it('should compare the bytes of an ArrayBuffer and of a DataView', () => {
+    const bufferOf = (...bytes: number[]) => new Uint8Array(bytes).buffer;
+    expect(deepEqualObject({ v: bufferOf(1, 2) }, { v: bufferOf(1, 2) })).toBe(
+      true,
+    );
+    expect(deepEqualObject({ v: bufferOf(1, 2) }, { v: bufferOf(1, 3) })).toBe(
+      false,
+    );
+    expect(deepEqualObject({ v: bufferOf(1) }, { v: bufferOf(1, 0) })).toBe(
+      false,
+    );
+
+    // The same two bytes, seen from another place
+    const view = new DataView(bufferOf(1, 2));
+    const same = new DataView(bufferOf(9, 1, 2), 1);
+    const other = new DataView(bufferOf(1, 2, 3), 1);
+    expect(deepEqualObject({ v: view }, { v: same })).toBe(true);
+    expect(deepEqualObject({ v: view }, { v: other })).toBe(false);
+  });
 });

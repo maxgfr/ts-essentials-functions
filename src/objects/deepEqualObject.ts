@@ -6,6 +6,14 @@ const tagOf = (value: object): string => Object.prototype.toString.call(value);
 const textOf = (value: object): string =>
   typeof value.toString === 'function' ? value.toString() : '';
 
+const hasBytes = (value: object): value is ArrayBuffer | DataView =>
+  value instanceof ArrayBuffer || value instanceof DataView;
+
+const bytesOf = (value: ArrayBuffer | DataView): Uint8Array =>
+  value instanceof DataView
+    ? new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+    : new Uint8Array(value);
+
 /** Pairs of objects, whose comparison is remembered so that it runs once. */
 class Pairs {
   private readonly partners = new WeakMap<object, Set<object>>();
@@ -103,6 +111,13 @@ const equalContents = (
   if (a instanceof Error && b instanceof Error) {
     if (a.name !== b.name || a.message !== b.message) return false;
   }
+  if (hasBytes(a) && hasBytes(b)) {
+    const [aBytes, bBytes] = [bytesOf(a), bytesOf(b)];
+    return (
+      aBytes.length === bBytes.length &&
+      aBytes.every((byte, index) => byte === bBytes[index])
+    );
+  }
   // Other built-in objects, such as URL, have no key for what they hold, but
   // most of them write it as text
   return isTraversable(a) || textOf(a) === textOf(b);
@@ -163,8 +178,8 @@ function equalValues(a: unknown, b: unknown, comparison: Comparison): boolean {
  *   objects only once
  * - Compares own enumerable properties, symbols included. The class is ignored
  * - Compares primitives with Object.is
- * - Compares the content of Date, RegExp, Map, Set and Error objects, and the
- *   text of the other built-in objects, such as URL or URLSearchParams
+ * - Compares the content of Date, RegExp, Map, Set, Error, ArrayBuffer and
+ *   DataView objects, and the text of the other built-in objects, such as URL or URLSearchParams
  * - Null-safe: null !== {}
  */
 export const deepEqualObject = (
