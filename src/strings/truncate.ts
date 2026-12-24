@@ -1,3 +1,11 @@
+// Cuts before a character that would lose its second half, such as an emoji
+const cut = (text: string, length: number): string => {
+  const kept = text.slice(0, length);
+  return /^[\uD800-\uDBFF][\uDC00-\uDFFF]/.test(text.slice(length - 1))
+    ? kept.slice(0, -1)
+    : kept;
+};
+
 /**
  * Truncates a string to a maximum length, appending a suffix.
  *
@@ -36,8 +44,8 @@ export function truncate(
   }
 
   if (maxLength <= suffix.length) {
-    return suffix.slice(0, maxLength);
+    return cut(suffix, maxLength);
   }
 
-  return str.slice(0, maxLength - suffix.length) + suffix;
+  return cut(str, maxLength - suffix.length) + suffix;
 }

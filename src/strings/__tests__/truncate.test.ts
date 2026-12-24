@@ -66,4 +66,10 @@ describe('truncate', () => {
       );
     });
   });
+
+  it('should not cut an emoji in two', () => {
+    expect(truncate('A😀BCD', 5)).toBe('A...');
+    expect(truncate('A😀BCDE', 6)).toBe('A😀...');
+    expect(truncate('hello', 1, '😀')).toBe('');
+  });
 });
