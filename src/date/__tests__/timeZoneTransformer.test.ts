@@ -135,6 +135,9 @@ describe('timeZoneTransformer on any system', () => {
     ['2025-06-15T12:00:00.123', 'UTC', '06-15T12:00:00.123', ''],
     ['2025-06-15 12:00', 'UTC', '06-15T12:00:00.000', ''],
     ['6/15/2025, 1:02:03 PM', 'UTC', '06-15T13:02:03.000', ''],
+    // Hours that New York and Auckland skip
+    ['3/9/2025, 2:30:00 AM', 'UTC', '03-09T02:30:00.000', ''],
+    ['September 28, 2025 02:30', 'UTC', '09-28T02:30:00.000', ''],
     // An hour that Paris skips in March, and one that it has twice in October
     ['2025-03-30T02:30:00', 'UTC', '03-30T02:30:00.000', ''],
     [

@@ -12,12 +12,15 @@ const parseAsUtc = (stringDate: string): Date => {
     return date;
   }
 
-  const utcDate = new Date(`${text}Z`);
-  if (!isNaN(utcDate.getTime())) {
-    return utcDate;
+  // The second one is for the formats other than ISO
+  for (const utcText of [`${text}Z`, `${text} UTC`]) {
+    const utcDate = new Date(utcText);
+    if (!isNaN(utcDate.getTime())) {
+      return utcDate;
+    }
   }
 
-  // Not the ISO format: `date` was read in the time zone of the system
+  // `date` was read in the time zone of the system
   return asUtc(
     date.getFullYear(),
     date.getMonth(),
