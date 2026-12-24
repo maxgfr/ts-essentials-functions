@@ -353,4 +353,19 @@ describe('cloneDeep of shared and special objects', () => {
     expect(clone.url).toBe(url);
     expect(clone.pending).toBe(pending);
   });
+
+  it('should clone a plain object that has its own toStringTag', () => {
+    const row = { [Symbol.toStringTag]: 'Row', name: 'Ada', tags: ['a'] };
+    const clone = cloneDeep(row);
+    clone.name = 'Bob';
+    clone.tags.push('b');
+    expect(row).toEqual({
+      [Symbol.toStringTag]: 'Row',
+      name: 'Ada',
+      tags: ['a'],
+    });
+    expect(clone[Symbol.toStringTag]).toBe('Row');
+    // The namespaces of the language have a tag of their own too
+    expect(cloneDeep({ math: Math }).math).toBe(Math);
+  });
 });
