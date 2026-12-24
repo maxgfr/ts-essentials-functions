@@ -21,12 +21,17 @@ export function addBusinessDays(date: Date, days: number): Date {
     throw new TypeError('First argument must be a valid Date');
   }
 
-  const result = new Date(date);
+  let result = new Date(date);
+  let offset = 0;
   let remaining = Math.abs(days);
   const direction = days >= 0 ? 1 : -1;
 
   while (remaining > 0) {
-    result.setDate(result.getDate() + direction);
+    // Always from the start: a day on which the clock skips this time, or that
+    // does not exist, would otherwise move the days that follow
+    offset += direction;
+    result = new Date(date);
+    result.setDate(result.getDate() + offset);
     const day = result.getDay();
     if (day !== 0 && day !== 6) {
       remaining--;

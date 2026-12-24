@@ -1,3 +1,5 @@
+import { execFileSync } from 'child_process';
+import { resolve } from 'path';
 import { addBusinessDays } from '../addBusinessDays';
 
 describe('addBusinessDays', () => {
@@ -136,4 +138,44 @@ describe('addBusinessDays', () => {
       );
     });
   });
+
+  // [time zone, start, days, result], all in local time
+  it.each([
+    // The clock skips 2:00 on Sunday, March 9
+    ['America/New_York', '2025-03-07T02:30:00', 1, '2025-03-10T02:30:00'],
+    ['America/New_York', '2025-03-10T02:30:00', -1, '2025-03-07T02:30:00'],
+    // There is no midnight on Sunday, September 7
+    ['America/Santiago', '2025-09-05T00:00:00', 1, '2025-09-08T00:00:00'],
+    // There is no December 30
+    ['Pacific/Apia', '2011-12-31T12:00:00', -1, '2011-12-29T12:00:00'],
+    ['Pacific/Apia', '2011-12-29T12:00:00', 1, '2012-01-02T12:00:00'],
+  ])(
+    'should step over a change of the clock in %s from %s by %i',
+    (timeZone, start, days, expected) => {
+      const script = `
+        const { addBusinessDays } = require(process.argv[1]);
+        const result = addBusinessDays(new Date(process.argv[2]), +process.argv[3]);
+        console.log(result.getTime() === new Date(process.argv[4]).getTime());`;
+      const output = execFileSync(
+        process.execPath,
+        [
+          '-r',
+          '@swc-node/register',
+          '-e',
+          script,
+          resolve(__dirname, '../addBusinessDays.ts'),
+          start,
+          String(days),
+          expected,
+        ],
+        {
+          env: { ...process.env, TZ: timeZone },
+          encoding: 'utf8',
+          timeout: 10_000,
+        },
+      );
+      expect(output.trim()).toBe('true');
+    },
+    30_000,
+  );
 });
