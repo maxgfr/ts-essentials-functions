@@ -10,19 +10,28 @@
  * ```
  *
  * @remarks
- * Uses Math.random() - not cryptographically secure.
- * For secure UUIDs, use crypto.randomUUID() instead.
+ * Uses crypto.getRandomValues(), a cryptographically secure source present in
+ * browsers and in Node.js 20 and later. Unlike crypto.randomUUID(), browsers
+ * also offer it on pages served over plain HTTP. A runtime without it (React
+ * Native with no polyfill, for example) falls back to Math.random(), whose
+ * values can be predicted: do not use the result as a secret there.
  */
 export function uuidv4(): string {
-  let uuid = '';
-  let random = 0;
-  for (let i = 0; i < 32; i++) {
-    random = (Math.random() * 16) | 0;
+  const bytes = new Uint8Array(16);
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.random() * 256;
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 9562 variant
 
-    if (i === 8 || i === 12 || i === 16 || i === 20) {
+  let uuid = '';
+  for (let i = 0; i < bytes.length; i++) {
+    if (i === 4 || i === 6 || i === 8 || i === 10) {
       uuid += '-';
     }
-    uuid += (i === 12 ? 4 : i === 16 ? (random & 3) | 8 : random).toString(16);
+    uuid += bytes[i].toString(16).padStart(2, '0');
   }
   return uuid;
 }

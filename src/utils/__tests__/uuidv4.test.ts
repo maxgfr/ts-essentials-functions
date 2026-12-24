@@ -48,6 +48,26 @@ describe('uuidv4', () => {
     });
   });
 
+  describe('randomness', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should not depend on Math.random, whose values can be predicted', () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.5);
+      expect(uuidv4()).not.toBe(uuidv4());
+    });
+
+    it('should still answer where there is no secure generator', () => {
+      jest.replaceProperty(globalThis, 'crypto', undefined as never);
+      const id = uuidv4();
+      expect(id).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      );
+      expect(uuidv4()).not.toBe(id);
+    });
+  });
+
   describe('format consistency', () => {
     it('should always produce valid UUID v4 format across many generations', () => {
       for (let i = 0; i < 100; i++) {
