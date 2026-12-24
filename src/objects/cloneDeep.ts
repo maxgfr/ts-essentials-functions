@@ -52,13 +52,18 @@ export function cloneDeep<T>(obj: T, visited = new WeakMap()): T {
     visited.set(obj as object, withPrototypeOf(obj as object, clone));
     return clone;
   };
+  // A class that extends a built-in one may add fields
+  const copyFields = (clone: object): T => {
+    copyOwn(obj as object, clone, (value) => cloneDeep(value, visited));
+    return clone as T;
+  };
 
   if (obj instanceof Date) {
-    return remember(new Date(obj.getTime())) as T;
+    return copyFields(remember(new Date(obj.getTime())));
   }
 
   if (obj instanceof RegExp) {
-    return remember(new RegExp(obj.source, obj.flags)) as T;
+    return copyFields(remember(new RegExp(obj.source, obj.flags)));
   }
 
   if (obj instanceof Map) {
@@ -70,7 +75,7 @@ export function cloneDeep<T>(obj: T, visited = new WeakMap()): T {
         cloneDeep(value, visited),
       );
     }
-    return mapClone as T;
+    return copyFields(mapClone);
   }
 
   if (obj instanceof Set) {
@@ -78,7 +83,7 @@ export function cloneDeep<T>(obj: T, visited = new WeakMap()): T {
     for (const value of obj) {
       Set.prototype.add.call(setClone, cloneDeep(value, visited));
     }
-    return setClone as T;
+    return copyFields(setClone);
   }
 
   if (ArrayBuffer.isView(obj) && !(obj instanceof DataView)) {

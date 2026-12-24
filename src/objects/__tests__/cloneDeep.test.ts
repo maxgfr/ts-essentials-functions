@@ -368,4 +368,28 @@ describe('cloneDeep of shared and special objects', () => {
     // The namespaces of the language have a tag of their own too
     expect(cloneDeep({ math: Math }).math).toBe(Math);
   });
+
+  it('should clone the fields that a class adds to a built-in one', () => {
+    class Prices extends Map<string, number> {
+      currency = { code: 'EUR' };
+    }
+    class Tags extends Set<string> {
+      label = 'tags';
+    }
+    class Moment extends Date {
+      zone = 'UTC';
+    }
+
+    const prices = new Prices([['ticket', 10]]);
+    const clone = cloneDeep({
+      prices,
+      tags: new Tags(['x']),
+      at: new Moment(5),
+    });
+    prices.currency.code = 'USD';
+    expect(clone.prices.get('ticket')).toBe(10);
+    expect(clone.prices.currency).toEqual({ code: 'EUR' });
+    expect(clone.tags.label).toBe('tags');
+    expect(clone.at.zone).toBe('UTC');
+  });
 });
