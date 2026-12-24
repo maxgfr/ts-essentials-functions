@@ -332,4 +332,31 @@ describe('deepEqualObject on shared objects', () => {
     expect(deepEqualObject(a, b, given)).toBe(false);
     expect(given.has(a)).toBe(false);
   });
+
+  it('should compare the fields that a class adds to a built-in one', () => {
+    class Prices extends Map<string, number> {
+      constructor(readonly currency: string) {
+        super([['ticket', 10]]);
+      }
+    }
+    class Tags extends Set<string> {
+      constructor(readonly label: string) {
+        super(['x']);
+      }
+    }
+    class Moment extends Date {
+      constructor(readonly zone: string) {
+        super(5);
+      }
+    }
+
+    for (const Type of [Prices, Tags, Moment]) {
+      expect(deepEqualObject({ v: new Type('a') }, { v: new Type('a') })).toBe(
+        true,
+      );
+      expect(deepEqualObject({ v: new Type('a') }, { v: new Type('b') })).toBe(
+        false,
+      );
+    }
+  });
 });

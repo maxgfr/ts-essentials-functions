@@ -82,13 +82,12 @@ const equalKeys = (
   );
 };
 
-const equalObjects = (
+/** Compares what an object holds outside of its own keys. */
+const equalContents = (
   a: object,
   b: object,
   comparison: Comparison,
 ): boolean => {
-  if (tagOf(a) !== tagOf(b)) return false;
-
   if (a instanceof Date && b instanceof Date) {
     return Object.is(a.getTime(), b.getTime());
   }
@@ -106,13 +105,17 @@ const equalObjects = (
   }
   // Other built-in objects, such as URL, have no key for what they hold, but
   // most of them write it as text
-  if (!isTraversable(a) && textOf(a) !== textOf(b)) return false;
-  return equalKeys(
+  return isTraversable(a) || textOf(a) === textOf(b);
+};
+
+const equalObjects = (a: object, b: object, comparison: Comparison): boolean =>
+  tagOf(a) === tagOf(b) &&
+  equalContents(a, b, comparison) &&
+  equalKeys(
     a as Record<PropertyKey, unknown>,
     b as Record<PropertyKey, unknown>,
     comparison,
   );
-};
 
 function equalValues(a: unknown, b: unknown, comparison: Comparison): boolean {
   if (
