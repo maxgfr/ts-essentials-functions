@@ -93,3 +93,17 @@ describe('stripSimpleHtmlTags on tags over several lines', () => {
     },
   );
 });
+
+describe('stripSimpleHtmlTags on a text that closes no tag', () => {
+  it('should keep it, in a time that follows its length', () => {
+    const text = '<'.repeat(200_000);
+    const start = performance.now();
+
+    expect(stripSimpleHtmlTags(text)).toBe(text);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it('should keep what follows the last tag', () => {
+    expect(stripSimpleHtmlTags('<b>1</b> < 2 and 3')).toBe('1 < 2 and 3');
+  });
+});
