@@ -29,27 +29,27 @@ const decode = (text: string): string => {
  * @remarks
  * - Text without `?` is a query string when a `=` comes before any `/` or `:`,
  *   and a URL without parameters otherwise
+ * - The hash is not read: for a route such as '#/list?page=2', pass what follows the '#'
  * - Text with a malformed escape sequence, such as '50%', is returned as it is
  */
 export function parseQueryString(url: string): Record<string, string> {
   const result: Record<string, string> = {};
-  const queryStart = url.indexOf('?');
+  // A `?` or a `=` after the hash belongs to the fragment
+  const [text] = url.split('#', 1);
+  const queryStart = text.indexOf('?');
 
-  if (queryStart === -1 && !/^[^/:#=]*=/.test(url)) {
+  if (queryStart === -1 && !/^[^/:=]*=/.test(text)) {
     return result;
   }
 
   // Without `?`, this is the whole text
-  const queryString = url.slice(queryStart + 1);
-  const hashIndex = queryString.indexOf('#');
-  const cleanQuery =
-    hashIndex !== -1 ? queryString.slice(0, hashIndex) : queryString;
+  const queryString = text.slice(queryStart + 1);
 
-  if (!cleanQuery) {
+  if (!queryString) {
     return result;
   }
 
-  const pairs = cleanQuery.split('&');
+  const pairs = queryString.split('&');
 
   for (const pair of pairs) {
     const [rawKey, ...rawValues] = pair.split('=');

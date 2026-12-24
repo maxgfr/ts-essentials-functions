@@ -71,6 +71,13 @@ describe('parseQueryString', () => {
       expect(result).toEqual({ name: 'Alice' });
     });
 
+    it('should not read the parameters of the hash', () => {
+      expect(parseQueryString('https://example.com/#/list?page=2')).toEqual({});
+      expect(parseQueryString('#/list?page=2')).toEqual({});
+      expect(parseQueryString('?a=1#/list?page=2')).toEqual({ a: '1' });
+      expect(parseQueryString('/list?page=2')).toEqual({ page: '2' });
+    });
+
     it('should handle hash after multiple parameters', () => {
       const result = parseQueryString('https://example.com?a=1&b=2#fragment');
 
